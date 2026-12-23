@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absensi Siswa</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#eef3f2;color:#132a2a}
+header,nav{background:#0f4c4c;color:#fff;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+main{max-width:760px;margin:auto;padding:12px}
+input,select,button{font:inherit;padding:10px;margin:4px 0;border:1px solid #9bb;border-radius:6px;max-width:100%;box-sizing:border-box}
+button{background:#f2b705;border:0;font-weight:600;cursor:pointer}
+.f input,.f select{display:block;width:100%}
+#hasil{padding:14px;border-radius:8px;background:#fff;text-align:center;font-size:1.3rem}
+#hasil img{width:130px;height:160px;object-fit:cover;display:block;margin:auto}
+table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #cdd;padding:6px;text-align:left}
+.scroll{overflow-x:auto}.kartu{display:inline-block;width:200px;border:1px solid #000;padding:10px;margin:4px;text-align:center;background:#fff;break-inside:avoid}
+.kartu div{display:flex;justify-content:center}[hidden]{display:none!important}
+@media print{header,nav,.no{display:none!important}}
+</style></head><body>
+<header><b id="judul">Absensi Siswa</b><span id="net" style="margin-left:auto"></span></header>
+<nav id="nav" hidden></nav>
+<main id="app"></main>
+<script>
+const API = 'const API = 'https://script.google.com/macros/s/AKfycb.../exec';';
+const $ = id => document.getElementById(id);
+const get = (k,d) => JSON.parse(localStorage.getItem(k)) ?? d;
+const set = (k,v) => localStorage.setItem(k, JSON.stringify(v));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
+const today = (d=new Date()) => d.toLocaleDateString('en-CA');
+let me = get('me'), boot = get('boot', {siswa:[],kelas:[]}), cam, busy, last = {}, data = [];
+
+async function api(action, p={}) {
+  const r = await (await fetch(API, {method:'POST', body:JSON.stringify({action, token:me?.token, ...p})})).json();
+  if (!r.ok) {
+    if (r.error === 'LOGIN') { logout(); throw new Error('Sesi habis, login ulang'); }
+    throw new Error(r.error);
+  }
+  return r.data;
+}
+const run = fn => fn().catch(e => alert(e.message));
+function status() { $('net').textContent = (navigator.onLine?'Online':'Offline')+', antrean '+get('q',[]).length; }
+const opt = a => a.map(v => `<option>${esc(v)}</option>`).join('');
+const table = (h,r) => `<div class="scroll"><table><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+function logout() { stop(); me = null; localStorage.removeItem('me'); login(); }
+
+function login() {
+  $('nav').hidden = true;
+  $('app').innerHTML = '<div class="f"><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button id="go">Masuk</button></div>';
+  $('go').onclick = () => run(async () => {
+    me = await api('login', {username:$('u').value, password:$('p').value});
+    set('me', me); start();
+  });
+}
+async function start() {
+  const menu = {scan:'Scan', home:'Dashboard', manual:'Input manual', rekap:'Laporan', kartu:'Kartu', admin:'Data', akun:'Akun'};
+  if (me.role !== 'Admin') delete menu.admin;
+  if (me.role === 'Mapel') delete menu.manual;
+  $('nav').hidden = false;
+  $('nav').innerHTML = Object.entries(menu).map(([k,v]) => `<button onclick="go('${k}')">${v}</button>`).join('');
+  await refresh(); go('scan'); sync();
+}
+async function refresh() {
+  try { boot = await api('boot'); set('boot', boot); } catch (e) { console.warn(e); }
+  if (boot.sekolah) $('judul').textContent = boot.sekolah;
+}
+async function stop() { if (cam?.isScanning) await cam.stop(); }
+async function go(page) { await stop(); if (me) pages[page](); }
+
+const pages = {
+  scan() {
+    $('app').innerHTML = `<select id="mode"><option value="masuk">Masuk</option><option value="pulang">Pulang</option></select>
+      <select id="cams"></select><button id="on">Nyalakan kamera</button><div id="reader"></div>
+      <div id="hasil">Arahkan kartu ke kamera</div>
+      <input id="nis" placeholder="Atau ketik / tembak NIS lalu Enter">`;
+    $('nis').onkeydown = e => { if (e.key === 'Enter') { hadir(e.target.value.trim()); e.target.value=''; } };
+    $('on').onclick = () => kamera();
+    $('cams').onchange = () => kamera($('cams').value);
+  },
+  async home() {
+    $('app').innerHTML = 'Memuat...';
+    run(async () => {
+      const a = await api('rekap', {dari:today(), sampai:today()});
+      $('app').innerHTML = '<h2>Hari ini</h2>' + table(['Status','Jumlah'], ['Hadir','Terlambat','Sakit','Izin','Alpa'].map(s => [s, a.filter(x=>x.Status===s).length]))
+        + table(['Nama','Kelas','Masuk','Pulang','Status'], a.map(x => [x.Nama,x.Kelas,x.Masuk,x.Pulang,x.Status]));
+    });
+  },
+  manual() {
+    $('app').innerHTML = `<div class="f"><select id="s">${boot.siswa.map(s=>`<option value="${esc(s.NIS)}">${esc(s.Kelas+' - '+s.Nama)}</option>`).join('')}</select>
+      <input id="t" type="date" value="${today()}"><select id="st">${opt(['Sakit','Izin','Alpa'])}</select>
+      <input id="c" placeholder="Catatan"><input id="ft" type="file" accept="image/*"><button id="go">Simpan status</button></div>`;
+    $('go').onclick = () => run(async () => alert(await api('manual', {nis:$('s').value, tanggal:$('t').value, status:$('st').value, catatan:$('c').value, foto:await foto($('ft'))})));
+  },
+  rekap() {
+    $('app').innerHTML = `<select id="per"><option value="d">Harian</option><option value="m">Bulanan</option><option value="s">Semester</option></select>
+      <input id="t" type="date" value="${today()}"><select id="k"><option value="">Semua kelas</option>${opt(boot.kelas)}</select>
+      <button id="go">Tampilkan</button><button id="xl">Excel</button><button id="pdf">PDF</button><div id="out"></div>`;
+    let head = [], rows = [], nama = '';
+    $('go').onclick = () => run(async () => {
+      const t = $('t').value, per = $('per').value, y = t.slice(0,4), ganjil = +t.slice(5,7) > 6;
+      const [dari,sampai] = per==='d' ? [t,t] : per==='m' ? [t.slice(0,7)+'-01', t.slice(0,7)+'-31']
+        : ganjil ? [y+'-07-01', y+'-12-31'] : [y+'-01-01', y+'-06-30'];
+      const a = await api('rekap', {dari, sampai, kelas:$('k').value});
+      nama = 'Absensi_'+dari+'_'+sampai;
+      if (per === 'd') {
+        head = ['NIS','Nama','Kelas','Masuk','Pulang','Status','Catatan'];
+        rows = a.map(x => head.map(h => x[h]));
+      } else {
+        const st = ['Hadir','Terlambat','Sakit','Izin','Alpa'], g = {};
+        a.forEach(x => (g[x.NIS] ||= [x.NIS,x.Nama,x.Kelas,0,0,0,0,0])[3+st.indexOf(x.Status)]++);
+        head = ['NIS','Nama','Kelas',...st]; rows = Object.values(g);
+      }
+      $('out').innerHTML = table(head, rows);
+    });
+    $('xl').onclick = () => { if (!rows.length) return alert('Tampilkan data dulu'); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head,...rows]), 'Rekap'); XLSX.writeFile(wb, nama+'.xlsx'); };
+    $('pdf').onclick = () => { if (!rows.length) return alert('Tampilkan data dulu'); const d = new jspdf.jsPDF(); d.text(nama.replaceAll('_',' '),14,14); d.autoTable({head:[head], body:rows, startY:20}); d.save(nama+'.pdf'); };
+  },
+  kartu() {
+    $('app').innerHTML = `<div class="no"><select id="k">${opt(boot.kelas)}</select><button onclick="print()">Cetak</button></div><div id="out"></div>`;
+    const draw = () => {
+      $('out').innerHTML = '';
+      boot.siswa.filter(s => s.Kelas === $('k').value).forEach(s => {
+        const d = document.createElement('div'); d.className = 'kartu';
+        d.innerHTML = `<b>${esc(boot.sekolah)}</b><div></div>${esc(s.Nama)}<br>${esc(s.NIS)} (${esc(s.Kelas)})`;
+        $('out').append(d); new QRCode(d.querySelector('div'), {text:s.NIS, width:140, height:140});
+      });
+    };
+    $('k').onchange = draw; draw();
+  },
+  admin() {
+    $('app').innerHTML = `<select id="tb">${opt(['Siswa','Kelas','Jadwal','Users','Setting'])}</select><div id="form" class="f"></div><div id="out"></div>`;
+    const load = () => run(async () => {
+      const tabel = $('tb').value, r = await api('list', {tabel});
+      const head = r.head.filter(h => h!=='Hash' && h!=='Salt'); if (tabel==='Users') head.push('Password');
+      data = r.rows;
+      $('form').innerHTML = head.map(h => h==='Role' ? `<select data-k="Role">${opt(['Admin','Wali','Mapel'])}</select>`
+        : `<input data-k="${h}" placeholder="${h}">`).join('') + (tabel==='Siswa'?'Foto siswa: <input id="ft" type="file" accept="image/*">':'') + '<button id="ok">Simpan</button><button id="del">Hapus</button>';
+      const fields = () => [...document.querySelectorAll('[data-k]')];
+      $('out').innerHTML = '<p>Klik baris untuk mengubah.</p>' + table(head.filter(h=>h!=='Password'), data.map(x => head.filter(h=>h!=='Password').map(h=>x[h])));
+      [...$('out').querySelectorAll('tr')].slice(1).forEach((tr,i) => tr.onclick = () => { fields().forEach(f => f.value = data[i][f.dataset.k] || ''); scrollTo(0,0); });
+      $('ok').onclick = () => run(async () => {
+        const d = Object.fromEntries(fields().map(f => [f.dataset.k, f.value.trim()]));
+        if ($('ft')?.files[0]) d.Foto = await foto($('ft'));
+        await api('save', {tabel, data:d}); await refresh(); load();
+      });
+      $('del').onclick = () => run(async () => {
+        const key = fields()[0].value;
+        if (key && confirm('Hapus '+key+'?')) { await api('hapus', {tabel, key}); await refresh(); load(); }
+      });
+    });
+    $('tb').onchange = load; load();
+  },
+  akun() {
+    $('app').innerHTML = `<p>${esc(me.nama)} (${esc(me.role)})</p><input id="p" type="password" placeholder="Password baru"><button id="go">Ganti password</button><button onclick="logout()">Keluar</button>`;
+    $('go').onclick = () => run(async () => { alert(await api('password', {baru:$('p').value})); logout(); });
+  }
+};
+
+// Kompres foto agar unggahan ringan
+async function foto(input) {
+  if (!input.files[0]) return '';
+  const img = await createImageBitmap(input.files[0]), c = document.createElement('canvas');
+  const k = Math.min(1, 800/Math.max(img.width, img.height));
+  c.width = img.width*k; c.height = img.height*k;
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', .7);
+}
+
+async function kamera(id) {
+  try {
+    if (!isSecureContext) throw new Error('Halaman harus dibuka lewat https://');
+    await stop();
+    cam = new Html5Qrcode('reader');
+    if (!id) {
+      const list = await Html5Qrcode.getCameras();   // memunculkan izin kamera
+      if (!list.length) throw new Error('Kamera tidak ditemukan');
+      id = (list.find(c => /back|rear|belakang|environment/i.test(c.label)) || list[0]).id;
+      $('cams').innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
+      $('cams').value = id;
+    }
+    await cam.start(id, {fps:10, qrbox:(w,h) => { const s = Math.floor(Math.min(w,h)*.7); return {width:s, height:s}; }},
+      text => hadir(text.trim()));
+  } catch (e) {
+    alert('Kamera gagal: '+(e.message||e)+'\nIzinkan kamera di pengaturan situs, tutup aplikasi lain yang memakai kamera, dan buka di Chrome/Safari (bukan dari dalam WhatsApp).');
+  }
+}
+
+function hadir(nis) {
+  if (!nis || Date.now() - (last[nis]||0) < 4000) return;
+  last[nis] = Date.now();
+  const s = boot.siswa.find(x => x.NIS === nis), box = $('hasil');
+  if (!s) return box.textContent = 'Kartu tidak terdaftar: '+nis;
+  const now = new Date(), mode = $('mode').value, key = [today(),nis,mode].join();
+  const done = get('done',[]).filter(k => k.startsWith(today()));
+  const jam = now.toTimeString().slice(0,5);
+  const st = done.includes(key) ? 'Sudah di-scan' : mode === 'pulang' ? 'Pulang' : jam > boot.jamMasuk ? 'Terlambat' : 'Hadir';
+  box.style.background = st==='Hadir'||st==='Pulang' ? '#c8f0d0' : '#ffe0a3';
+  box.innerHTML = (s.Foto ? `<img src="${esc(s.Foto)}" alt="Foto siswa">` : '') + `<b>${esc(s.Nama)}</b><br>${esc(s.Kelas)}, ${jam}<br>${st}<div id="srv"></div>`;
+  navigator.vibrate?.(100);
+  if (done.includes(key)) return;
+  set('done', [...done, key]);
+  set('q', [...get('q',[]), {nis, mode, ts:now.toISOString()}]);
+  sync();
+}
+
+async function sync() {
+  status();
+  if (busy || !me || !navigator.onLine || !get('q',[]).length) return;
+  busy = true;
+  try {
+    const items = get('q',[]).slice(0,20), res = await api('scan', {items});
+    set('q', get('q',[]).slice(items.length));
+    const info = res.map(r => r.nis+': '+r.msg).join(', ');
+    if ($('srv')) $('srv').textContent = 'Server: '+info;
+    busy = false; status(); sync();
+  } catch (e) { busy = false; console.warn(e); }
+}
+addEventListener('online', sync); addEventListener('offline', status);
+setInterval(sync, 30000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+status(); me ? start() : login();
+</script></body></html>
