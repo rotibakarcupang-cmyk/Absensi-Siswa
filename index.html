@@ -187,16 +187,64 @@
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
     @media (max-width: 720px) {
-      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .grid-2, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     }
+    @media (max-width: 480px) {
+      .grid-2.form-grid { grid-template-columns: 1fr; }
+    }
 
-    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: center; }
-    .stat small { color: var(--muted); font-weight: 600; font-size: 0.7rem; display: block; }
-    .stat b { font-size: 1.25rem; font-weight: 800; }
+    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 12px; text-align: center; }
+    .stat small { color: var(--muted); font-weight: 600; font-size: 0.72rem; display: block; }
+    .stat b { font-size: 1.4rem; font-weight: 800; display: block; margin-top: 2px; }
+    .stat.s-hadir { background: #f0fdf4; border-color: #bbf7d0; }
     .stat.s-hadir b { color: var(--success); }
+    .stat.s-telat { background: #fffbeb; border-color: #fde68a; }
     .stat.s-telat b { color: #b45309; }
+    .stat.s-pulang { background: #eff6ff; border-color: #bfdbfe; }
     .stat.s-pulang b { color: #1d4ed8; }
+    .stat.s-izin { background: #eef2ff; border-color: #c7d2fe; }
+    .stat.s-izin b { color: #4338ca; }
+    .stat.s-belum { background: #fff1f2; border-color: #fecdd3; }
+    .stat.s-belum b { color: var(--danger); }
+
+    .dash-banner {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .dash-banner h2 { margin: 0 0 4px; font-size: 1.25rem; font-weight: 800; }
+    .dash-banner p { margin: 0; font-size: 0.85rem; opacity: 0.92; }
+    .dash-pct {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 16px;
+      padding: 10px 18px;
+      text-align: center;
+      min-width: 110px;
+    }
+    .dash-pct b { font-size: 1.6rem; font-weight: 800; display: block; line-height: 1.1; }
+    .dash-pct small { font-size: 0.7rem; opacity: 0.9; }
+
+    .progress-bar {
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      width: 0%;
+      transition: width .4s ease;
+    }
 
     label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
@@ -476,7 +524,11 @@
   <!-- MENU SAMPING KIRI -->
   <aside id="sidebar" class="sidebar no-print">
     <div class="side-label">Menu Utama</div>
-    <button class="active" data-tab="scan" onclick="goTab('scan')">
+    <button class="active" data-tab="dashboard" onclick="goTab('dashboard')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+      <span>Dashboard</span>
+    </button>
+    <button data-tab="scan" onclick="goTab('scan')">
       <svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
       <span>Scan QR</span>
     </button>
@@ -510,8 +562,54 @@
       <button class="btn btn-accent btn-sm" onclick="syncQueue()">Sinkronkan</button>
     </div>
 
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab">
+      <div class="dash-banner">
+        <div>
+          <h2 id="dashSchool">Dashboard Absensi</h2>
+          <p id="dashDate">Ringkasan kehadiran hari ini</p>
+        </div>
+        <div class="dash-pct">
+          <b id="dashPct">0%</b>
+          <small>Tingkat Hadir</small>
+        </div>
+      </div>
+
+      <div class="grid-4" style="margin-bottom:14px">
+        <div class="stat"><small>Total Siswa</small><b id="dTotalSiswa">0</b></div>
+        <div class="stat"><small>Total Kelas</small><b id="dTotalKelas">0</b></div>
+        <div class="stat admin-only"><small>Total Guru</small><b id="dTotalGuru">0</b></div>
+        <div class="stat"><small>Jam Masuk</small><b id="dJamMasuk">07:00</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Kesimpulan Kehadiran Siswa Hari Ini</span>
+          <button class="btn btn-soft btn-sm" onclick="loadDashboard()">Muat Ulang</button>
+        </div>
+        <div class="grid-4">
+          <div class="stat s-hadir"><small>Hadir Tepat Waktu</small><b id="dHadir">0</b></div>
+          <div class="stat s-telat"><small>Terlambat</small><b id="dTelat">0</b></div>
+          <div class="stat s-izin"><small>Sakit / Izin / Alpa</small><b id="dIzin">0</b></div>
+          <div class="stat s-belum"><small>Belum Tercatat</small><b id="dBelum">0</b></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="dProgress"></div></div>
+        <small style="color:var(--muted);display:block;margin-top:6px" id="dSummaryText">Memuat ringkasan kehadiran...</small>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Pintasan Cepat</h3>
+        <div class="row-actions">
+          <button class="btn btn-primary" onclick="goTab('scan')">Mulai Scan QR</button>
+          <button class="btn btn-soft" onclick="goTab('manual')">Input Sakit / Izin</button>
+          <button class="btn btn-ghost" onclick="goTab('rekap')">Lihat Rekap</button>
+          <button class="btn btn-ghost" onclick="goTab('kartu')">Cetak ID Card</button>
+        </div>
+      </div>
+    </section>
+
     <!-- SCAN -->
-    <section id="tab-scan" class="tab">
+    <section id="tab-scan" class="tab hidden">
       <div class="grid-3" style="margin-bottom:12px">
         <div class="stat s-hadir"><small>Hadir Sesi Ini</small><b id="stHadir">0</b></div>
         <div class="stat s-telat"><small>Terlambat</small><b id="stTelat">0</b></div>
@@ -553,12 +651,14 @@
       </div>
     </section>
 
-    <!-- MANUAL -->
+    <!-- MANUAL (DENGAN FITUR SEARCH) -->
     <section id="tab-manual" class="tab hidden">
       <div class="card">
         <h3 class="card-title">Input Sakit / Izin / Alpa Siswa</h3>
-        <div class="grid-2">
-          <div><label>Siswa</label><select id="mNis"></select></div>
+        <label>Cari Siswa (Nama / NIS / Kelas)</label>
+        <input id="mSearch" placeholder="Ketik nama, NIS, atau kelas untuk memfilter..." oninput="filterManualSiswa()">
+        <div class="grid-2 form-grid">
+          <div><label>Pilih Siswa</label><select id="mNis"></select></div>
           <div><label>Tanggal</label><input id="mTgl" type="date"></div>
           <div>
             <label>Status</label>
@@ -883,19 +983,67 @@ async function enterApp() {
       renderAcara();
     }
     renderBoot();
+    loadDashboard();
     syncQueue();
   } catch (e) { toast('Mode offline: ' + e.message, true); }
+}
+
+function filterManualSiswa() {
+  const q = ($('mSearch').value || '').toLowerCase().trim();
+  const list = (state.boot.siswa || []).filter(s =>
+    !q || `${s.NIS} ${s.Nama} ${s.Kelas}`.toLowerCase().includes(q)
+  );
+  $('mNis').innerHTML = list.length
+    ? list.map(s => `<option value="${s.NIS}">${s.NIS} — ${s.Nama} (${s.Kelas})</option>`).join('')
+    : '<option value="">Siswa tidak ditemukan</option>';
 }
 
 function renderBoot() {
   const b = state.boot;
   $('judul').textContent = b.sekolah || 'Absensi Digital';
+  $('dashSchool').textContent = b.sekolah || 'Dashboard Absensi';
+  $('dashDate').textContent = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   $('stSiswa').textContent = (b.siswa || []).length;
   $('stJam').textContent = b.jamMasuk || '07:00';
+  $('dTotalSiswa').textContent = (b.siswa || []).length;
+  $('dTotalKelas').textContent = (b.kelas || []).length;
+  $('dTotalGuru').textContent = (state.acaraData.guru || []).length;
+  $('dJamMasuk').textContent = b.jamMasuk || '07:00';
+
   const kOpts = (b.kelas || []).map(k => `<option value="${k}">${k}</option>`).join('');
   $('rKelas').innerHTML = '<option value="">Semua Kelas</option>' + kOpts;
   $('kKelas').innerHTML = '<option value="">Semua Kelas</option>' + kOpts;
-  $('mNis').innerHTML = (b.siswa || []).map(s => `<option value="${s.NIS}">${s.NIS} — ${s.Nama} (${s.Kelas})</option>`).join('');
+  filterManualSiswa();
+}
+
+async function loadDashboard() {
+  const total = (state.boot.siswa || []).length;
+  try {
+    const t = today();
+    const rows = await api({ action: 'rekap', dari: t, sampai: t, kelas: '' });
+    let hadir = 0, telat = 0, izin = 0;
+    const seen = new Set();
+    rows.forEach(r => {
+      if (seen.has(r.NIS)) return;
+      seen.add(r.NIS);
+      const st = String(r.Status || '').toLowerCase();
+      if (st.includes('hadir') || st.includes('pulang')) hadir++;
+      else if (st.includes('terlambat')) telat++;
+      else if (st.includes('sakit') || st.includes('izin') || st.includes('alpa')) izin++;
+    });
+    const belum = Math.max(0, total - (hadir + telat + izin));
+    const pct = total > 0 ? Math.round(((hadir + telat) / total) * 100) : 0;
+
+    $('dHadir').textContent = hadir;
+    $('dTelat').textContent = telat;
+    $('dIzin').textContent = izin;
+    $('dBelum').textContent = belum;
+    $('dashPct').textContent = pct + '%';
+    $('dProgress').style.width = pct + '%';
+    $('dSummaryText').textContent = `${hadir + telat} dari ${total} siswa sudah hadir hari ini (${belum} belum tercatat).`;
+  } catch (e) {
+    $('dSummaryText').textContent = 'Gagal memuat rekap hari ini: ' + e.message;
+  }
 }
 
 function fillAcaraOptions(ac) {
@@ -913,6 +1061,7 @@ function goTab(id) {
   $('tab-' + id).classList.remove('hidden');
   document.querySelectorAll('.sidebar button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   if (id !== 'scan') stopCam();
+  if (id === 'dashboard') loadDashboard();
   if (id === 'admin') loadCrud(state.curTable);
   if (id === 'acara') loadAcara();
   if (id === 'kartu') resetKartu();
@@ -1130,13 +1279,15 @@ function fileToDataUrl(file) {
 }
 
 async function saveManual() {
+  const nis = $('mNis').value;
+  if (!nis) return toast('Pilih siswa terlebih dahulu', true);
   try {
     let foto = '';
     const f = $('mFoto').files[0];
     if (f) foto = await fileToDataUrl(f);
     const msg = await api({
       action: 'manual',
-      nis: $('mNis').value,
+      nis,
       tanggal: $('mTgl').value,
       status: $('mStatus').value,
       catatan: $('mCat').value,
@@ -1335,7 +1486,6 @@ function drawIdCardToCanvas(canvas, qrCanvas, item) {
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, w, h);
 
-  // Header
   ctx.fillStyle = isGuru ? '#1e293b' : '#0f766e';
   ctx.fillRect(0, 0, w, 108);
 
@@ -1350,7 +1500,6 @@ function drawIdCardToCanvas(canvas, qrCanvas, item) {
   ctx.font = 'bold 10px sans-serif';
   ctx.fillText(item.roleLabel.toUpperCase(), w / 2, 52);
 
-  // Avatar Circle (diperbesar)
   ctx.beginPath();
   ctx.arc(w / 2, 108, 46, 0, Math.PI * 2);
   ctx.fillStyle = isGuru ? '#e2e8f0' : '#ccfbf1';
@@ -1363,12 +1512,10 @@ function drawIdCardToCanvas(canvas, qrCanvas, item) {
   ctx.font = 'bold 26px sans-serif';
   ctx.fillText(initials(item.name), w / 2, 117);
 
-  // Nama
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 18px sans-serif';
   ctx.fillText(item.name.slice(0, 24), w / 2, 180);
 
-  // Info Box
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(24, 196, w - 48, 56);
   ctx.strokeStyle = '#e2e8f0';
@@ -1387,13 +1534,11 @@ function drawIdCardToCanvas(canvas, qrCanvas, item) {
   ctx.fillText(item.code, w - 38, 219);
   ctx.fillText(item.subVal.slice(0, 18), w - 38, 240);
 
-  // QR Box
   ctx.strokeStyle = '#cbd5e1';
   ctx.strokeRect(w / 2 - 84, 266, 168, 168);
   new QRious({ element: qrCanvas, value: item.code, size: 152, level: 'M' });
   ctx.drawImage(qrCanvas, w / 2 - 76, 274, 152, 152);
 
-  // Footer
   ctx.fillStyle = '#f1f5f9';
   ctx.fillRect(0, h - 32, w, 32);
   ctx.fillStyle = '#64748b';
