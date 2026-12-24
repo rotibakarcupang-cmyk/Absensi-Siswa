@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>Sistem Absensi QR</title>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -44,6 +44,13 @@
       min-height: 100vh;
     }
 
+    svg.ic {
+      width: 18px; height: 18px;
+      stroke: currentColor; stroke-width: 2;
+      fill: none; stroke-linecap: round; stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
     header {
       position: sticky; top: 0; z-index: 30;
       background: var(--primary); color: #fff;
@@ -68,6 +75,7 @@
       background: rgba(255, 255, 255, 0.14); color: #fff;
       border-radius: 9px; padding: 6px 9px; font-size: 0.76rem;
       font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
     }
 
     .container { max-width: 1040px; margin: 0 auto; padding: 16px 14px 92px; }
@@ -81,8 +89,7 @@
     .login-logo {
       width: 54px; height: 54px; border-radius: 16px;
       background: var(--primary); color: #fff;
-      display: grid; place-items: center;
-      font-size: 1.4rem; font-weight: 800; margin: 0 auto 14px;
+      display: grid; place-items: center; margin: 0 auto 14px;
     }
     .login-card h1 { margin: 0; font-size: 1.3rem; text-align: center; font-weight: 800; }
     .login-card p { margin: 6px 0 20px; text-align: center; color: var(--muted); font-size: 0.85rem; }
@@ -135,20 +142,22 @@
     .btn-sm { padding: 7px 10px; font-size: 0.76rem; border-radius: 9px; }
     .btn-block { width: 100%; }
 
+    /* Modern Bottom Nav with SVG Icons */
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       background: #ffffff; border-top: 1px solid var(--line);
       display: flex; justify-content: space-around;
       padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
     }
     .nav button {
       flex: 1; max-width: 120px; border: 0; background: transparent;
       color: var(--muted); font-family: inherit; font-size: 0.7rem;
-      font-weight: 700; padding: 6px 2px; border-radius: 10px;
+      font-weight: 700; padding: 6px 2px; border-radius: 12px;
       cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 2px;
+      align-items: center; gap: 3px; transition: color .15s, background .15s;
     }
-    .nav button span.ico { font-size: 1.1rem; line-height: 1; }
+    .nav button svg.ic { width: 20px; height: 20px; stroke-width: 2.1; }
     .nav button.active { color: var(--primary); background: var(--primary-soft); }
 
     .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
@@ -182,15 +191,17 @@
     th { background: #f8fafc; color: var(--muted); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
 
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
+    /* Kartu QR Ringan */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
     .id-card {
       border: 1.5px solid var(--line); border-radius: 14px; padding: 12px;
       text-align: center; background: #fff; page-break-inside: avoid;
+      contain: content;
     }
     .id-card .school { font-size: 0.68rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
     .id-card .name { font-size: 0.88rem; font-weight: 800; margin: 5px 0 2px; }
     .id-card .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
-    .id-card .qr-box { display: flex; justify-content: center; margin-bottom: 8px; }
+    .id-card canvas { display: block; margin: 0 auto 8px; width: 112px; height: 112px; }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
@@ -221,7 +232,14 @@
       width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
       border: 3px solid var(--line); margin: 0 auto 8px; display: none;
     }
-    .popup-ico { font-size: 2.4rem; line-height: 1; margin-bottom: 8px; }
+    .popup-ico {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: var(--success-soft); color: var(--success);
+      display: grid; place-items: center; margin: 0 auto 10px;
+    }
+    .popup-card.warn .popup-ico { background: var(--accent-soft); color: #b45309; }
+    .popup-card.err .popup-ico { background: var(--danger-soft); color: var(--danger); }
+    .popup-card.pulang .popup-ico { background: #dbeafe; color: #1d4ed8; }
     .popup-name { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 4px 0; }
     .popup-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
     .popup-status { display: inline-block; padding: 6px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 800; }
@@ -258,15 +276,23 @@
   </div>
   <div class="head-right">
     <div id="net"><span class="dot" id="netDot"></span><span id="netTxt">Online</span></div>
-    <button class="btn-icon" id="btnSound" onclick="toggleSound()" title="Suara Beep">🔊</button>
-    <button class="btn-icon" onclick="openPwdModal()" title="Ganti Password">🔑</button>
-    <button class="btn-icon" onclick="logout()" title="Keluar">Keluar</button>
+    <button class="btn-icon" id="btnSound" onclick="toggleSound()" title="Suara Beep">
+      <svg class="ic" id="icSound" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    </button>
+    <button class="btn-icon" onclick="openPwdModal()" title="Ganti Password">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    </button>
+    <button class="btn-icon" onclick="logout()" title="Keluar">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    </button>
   </div>
 </header>
 
 <div id="loginView">
   <div class="login-card">
-    <div class="login-logo">QR</div>
+    <div class="login-logo">
+      <svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+    </div>
     <h1>Absensi Digital</h1>
     <p>Masuk dengan akun petugas untuk mulai memindai dan mengelola data kehadiran.</p>
     <label>Username</label>
@@ -397,23 +423,25 @@
     </div>
   </section>
 
-  <!-- KARTU -->
+  <!-- KARTU (RINGAN + PAGINASI) -->
   <section id="tab-kartu" class="tab hidden">
     <div class="card">
       <div class="card-title no-print">
-        <span>Cetak Kartu QR</span>
+        <span>Cetak Kartu QR <small id="kCount" style="color:var(--muted);font-weight:600"></small></span>
         <div class="row-actions">
           <select id="kTipe" style="width:auto;padding:7px 10px" onchange="toggleKartuTipe()">
             <option value="siswa">Siswa</option>
             <option value="guru">Guru</option>
           </select>
-          <select id="kKelas" style="width:auto;padding:7px 10px" onchange="renderKartu()">
+          <select id="kKelas" style="width:auto;padding:7px 10px" onchange="resetKartu()">
             <option value="">Semua Kelas</option>
           </select>
-          <button class="btn btn-primary btn-sm" onclick="window.print()">Cetak / PDF</button>
+          <button class="btn btn-primary btn-sm" onclick="printAllKartu()">Cetak / PDF</button>
         </div>
       </div>
+      <input id="kSearch" class="no-print" placeholder="Cari nama atau NIS/ID kartu..." oninput="resetKartu()" style="margin-bottom:8px">
       <div class="cards-grid" id="cardsGrid"></div>
+      <div id="kMoreWrap" class="no-print" style="text-align:center;margin-top:14px"></div>
     </div>
   </section>
 
@@ -437,19 +465,38 @@
 
 </main>
 
+<!-- MODERN VECTOR SVG BOTTOM NAV -->
 <nav id="bottomNav" class="nav hidden no-print">
-  <button class="active" data-tab="scan" onclick="goTab('scan')"><span class="ico">📷</span><span>Scan</span></button>
-  <button data-tab="manual" id="navManual" onclick="goTab('manual')"><span class="ico">📝</span><span>Manual</span></button>
-  <button data-tab="rekap" onclick="goTab('rekap')"><span class="ico">📊</span><span>Rekap</span></button>
-  <button data-tab="acara" onclick="goTab('acara')"><span class="ico">🎓</span><span>Acara</span></button>
-  <button data-tab="kartu" onclick="goTab('kartu')"><span class="ico">🪪</span><span>Kartu</span></button>
-  <button data-tab="admin" id="navAdmin" onclick="goTab('admin')"><span class="ico">⚙️</span><span>Admin</span></button>
+  <button class="active" data-tab="scan" onclick="goTab('scan')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+    <span>Scan</span>
+  </button>
+  <button data-tab="manual" id="navManual" onclick="goTab('manual')">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+    <span>Manual</span>
+  </button>
+  <button data-tab="rekap" onclick="goTab('rekap')">
+    <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+    <span>Rekap</span>
+  </button>
+  <button data-tab="acara" onclick="goTab('acara')">
+    <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <span>Acara</span>
+  </button>
+  <button data-tab="kartu" onclick="goTab('kartu')">
+    <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
+    <span>Kartu</span>
+  </button>
+  <button data-tab="admin" id="navAdmin" onclick="goTab('admin')">
+    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    <span>Admin</span>
+  </button>
 </nav>
 
 <div id="scanPopup" onclick="this.classList.remove('open')">
   <div class="popup-card" id="popupCard">
     <img id="popupFoto" class="popup-foto" alt="Foto">
-    <div class="popup-ico" id="popupIco">✅</div>
+    <div class="popup-ico" id="popupIco"></div>
     <div class="popup-name" id="popupName">-</div>
     <div class="popup-sub" id="popupSub">-</div>
     <div class="popup-status badge b-hadir" id="popupStatus">Hadir</div>
@@ -482,6 +529,8 @@
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwtmM-7AaJ_BzuO0tn821O35ezV5r9FvLv_1U1AHuDCUMb5EIJD9Axh9zHJO00a4gcX/exec';
 const ADMIN_TABLES = ['Siswa','Kelas','Users','Jadwal','Guru','Acara','Setting'];
+const KARTU_PAGE = 24;
+
 let state = {
   api: API_URL,
   token: localStorage.getItem('abs_token') || '',
@@ -496,6 +545,7 @@ let state = {
   curTable: 'Siswa',
   curHead: [],
   curRows: [],
+  kartuLimit: KARTU_PAGE,
   qr: null,
   lastScan: {}
 };
@@ -521,7 +571,9 @@ function playBeep(type) {
 
 function toggleSound() {
   state.soundOn = !state.soundOn;
-  $('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+  $('icSound').innerHTML = state.soundOn
+    ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
+    : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
   toast(state.soundOn ? 'Suara scan aktif' : 'Suara scan dimatikan');
 }
 
@@ -640,7 +692,7 @@ function goTab(id) {
   if (id !== 'scan') stopCam();
   if (id === 'admin') loadCrud(state.curTable);
   if (id === 'acara') loadAcara();
-  if (id === 'kartu') renderKartu();
+  if (id === 'kartu') resetKartu();
 }
 
 function setMode(m) {
@@ -703,19 +755,27 @@ function showScanPopup(info, msg) {
   const card = $('popupCard');
   const st = $('popupStatus');
   const foto = $('popupFoto');
+  const icoEl = $('popupIco');
   card.className = 'popup-card';
-  let ico = '✅';
-  if (m.includes('terlambat')) { card.classList.add('warn'); ico = '⏰'; }
-  else if (m.includes('pulang')) { card.classList.add('pulang'); ico = '👋'; }
-  else if (!m.includes('hadir') && !m.includes('terkirim')) { card.classList.add('err'); ico = '⚠️'; }
+  let svg = '<svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
+  if (m.includes('terlambat')) {
+    card.classList.add('warn');
+    svg = '<svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  } else if (m.includes('pulang')) {
+    card.classList.add('pulang');
+    svg = '<svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>';
+  } else if (!m.includes('hadir') && !m.includes('terkirim')) {
+    card.classList.add('err');
+    svg = '<svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+  }
 
   if (info.foto && String(info.foto).startsWith('http')) {
     foto.src = info.foto; foto.style.display = 'block';
-    $('popupIco').style.display = 'none';
+    icoEl.style.display = 'none';
   } else {
     foto.style.display = 'none';
-    $('popupIco').style.display = 'block';
-    $('popupIco').textContent = ico;
+    icoEl.style.display = 'grid';
+    icoEl.innerHTML = svg;
   }
 
   $('popupName').textContent = info.title;
@@ -965,52 +1025,89 @@ async function setStatusGuru(acara, guru, status) {
   } catch (e) { toast(e.message, true); }
 }
 
+/* KARTU QR SUPER RINGAN (PAGINASI + CHUNK RENDER) */
 function toggleKartuTipe() {
   const isGuru = $('kTipe').value === 'guru';
   $('kKelas').classList.toggle('hidden', isGuru);
+  resetKartu();
+}
+
+function resetKartu() {
+  state.kartuLimit = KARTU_PAGE;
   renderKartu();
 }
 
+function getFilteredKartuList() {
+  const tipe = $('kTipe').value;
+  const q = ($('kSearch').value || '').toLowerCase().trim();
+  if (tipe === 'guru') {
+    return (state.acaraData.guru || [])
+      .filter(g => !q || `${g.ID} ${g.Nama} ${g.Jabatan||''}`.toLowerCase().includes(q))
+      .map(g => ({ code: String(g.ID), name: g.Nama, meta: `ID: ${g.ID}${g.Jabatan ? ' • ' + g.Jabatan : ''}`, file: `QR_Guru_${g.Nama}` }));
+  }
+  const k = $('kKelas').value;
+  return (state.boot.siswa || [])
+    .filter(s => (!k || s.Kelas === k) && (!q || `${s.NIS} ${s.Nama} ${s.Kelas}`.toLowerCase().includes(q)))
+    .map(s => ({ code: String(s.NIS), name: s.Nama, meta: `NIS: ${s.NIS} • ${s.Kelas}`, file: `QR_${s.NIS}_${s.Nama}` }));
+}
+
 function downloadQR(idx, filename) {
-  const box = $('qr_' + idx);
-  const canvas = box && box.querySelector('canvas');
-  if (!canvas) return toast('QR belum siap diunduh', true);
+  const canvas = $('qrc_' + idx);
+  if (!canvas) return toast('QR belum siap', true);
   const a = document.createElement('a');
   a.href = canvas.toDataURL('image/png');
   a.download = filename.replace(/[^a-zA-Z0-9_-]/g, '_') + '.png';
   a.click();
 }
 
-function renderKartu() {
-  if (typeof QRCode === 'undefined') return toast('Library QR belum siap, coba lagi', true);
-  const tipe = $('kTipe') ? $('kTipe').value : 'siswa';
-  if (tipe === 'guru') {
-    const list = state.acaraData.guru || [];
-    $('cardsGrid').innerHTML = list.length ? list.map((g, i) => `
-      <div class="id-card">
-        <div class="school">${state.boot.sekolah || 'Sekolah'}</div>
-        <div class="name">${g.Nama}</div>
-        <div class="meta">ID: ${g.ID}${g.Jabatan ? ' • ' + g.Jabatan : ''}</div>
-        <div class="qr-box" id="qr_${i}"></div>
-        <button class="btn btn-soft btn-sm no-print" onclick="downloadQR(${i},'QR_Guru_${g.Nama}')">Simpan PNG</button>
-      </div>
-    `).join('') : '<p style="color:var(--muted)">Belum ada data guru.</p>';
-    list.forEach((g, i) => new QRCode($('qr_' + i), { text: g.ID, width: 112, height: 112 }));
-    return;
-  }
+function renderKartu(renderAll = false, onDone = null) {
+  if (typeof QRious === 'undefined') return toast('Library QR belum siap, coba lagi', true);
+  window._qrTask = (window._qrTask || 0) + 1;
+  const taskId = window._qrTask;
 
-  const k = $('kKelas').value;
-  const list = (state.boot.siswa || []).filter(s => !k || s.Kelas === k);
-  $('cardsGrid').innerHTML = list.length ? list.map((s, i) => `
+  const fullList = getFilteredKartuList();
+  if (renderAll) state.kartuLimit = fullList.length;
+  const list = fullList.slice(0, state.kartuLimit);
+
+  $('kCount').textContent = `(${list.length} dari ${fullList.length})`;
+  $('cardsGrid').innerHTML = list.length ? list.map((item, i) => `
     <div class="id-card">
       <div class="school">${state.boot.sekolah || 'Sekolah'}</div>
-      <div class="name">${s.Nama}</div>
-      <div class="meta">NIS: ${s.NIS} • ${s.Kelas}</div>
-      <div class="qr-box" id="qr_${i}"></div>
-      <button class="btn btn-soft btn-sm no-print" onclick="downloadQR(${i},'QR_${s.NIS}_${s.Nama}')">Simpan PNG</button>
+      <div class="name">${item.name}</div>
+      <div class="meta">${item.meta}</div>
+      <canvas id="qrc_${i}" width="112" height="112"></canvas>
+      <button class="btn btn-soft btn-sm no-print" onclick="downloadQR(${i},'${item.file}')">Simpan PNG</button>
     </div>
-  `).join('') : '<p style="color:var(--muted)">Belum ada data siswa.</p>';
-  list.forEach((s, i) => new QRCode($('qr_' + i), { text: s.NIS, width: 112, height: 112 }));
+  `).join('') : '<p style="color:var(--muted)">Tidak ada data ditemukan.</p>';
+
+  const sisa = fullList.length - list.length;
+  $('kMoreWrap').innerHTML = sisa > 0
+    ? `<button class="btn btn-soft btn-sm" onclick="state.kartuLimit+=${KARTU_PAGE};renderKartu()">Tampilkan ${Math.min(sisa, KARTU_PAGE)} Lagi (sisa ${sisa})</button>
+       <button class="btn btn-ghost btn-sm" onclick="renderKartu(true)">Tampilkan Semua (${fullList.length})</button>`
+    : '';
+
+  let idx = 0;
+  function step() {
+    if (taskId !== window._qrTask) return;
+    const end = Math.min(idx + 12, list.length);
+    for (; idx < end; idx++) {
+      const el = $('qrc_' + idx);
+      if (el) new QRious({ element: el, value: list[idx].code, size: 112, level: 'M' });
+    }
+    if (idx < list.length) requestAnimationFrame(step);
+    else if (onDone) onDone();
+  }
+  requestAnimationFrame(step);
+}
+
+function printAllKartu() {
+  const fullList = getFilteredKartuList();
+  if (fullList.length > state.kartuLimit) {
+    toast('Menyiapkan semua kartu untuk cetak...');
+    renderKartu(true, () => setTimeout(() => window.print(), 150));
+  } else {
+    window.print();
+  }
 }
 
 function buildAdminTabs() {
