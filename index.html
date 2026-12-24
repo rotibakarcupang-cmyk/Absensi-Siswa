@@ -6,6 +6,7 @@
   <title>Sistem Absensi QR</title>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -134,6 +135,7 @@
       justify-content: center; gap: 6px;
     }
     .btn:active { opacity: 0.85; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
     .btn-accent { background: var(--accent); color: #fff; }
@@ -142,7 +144,6 @@
     .btn-sm { padding: 7px 10px; font-size: 0.76rem; border-radius: 9px; }
     .btn-block { width: 100%; }
 
-    /* Modern Bottom Nav with SVG Icons */
     .nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
       background: #ffffff; border-top: 1px solid var(--line);
@@ -171,7 +172,11 @@
       width: 100%; max-width: 420px; margin: 0 auto;
       border-radius: 16px; overflow: hidden; background: #0f172a; min-height: 200px;
     }
-    .scan-log { max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+    .scan-log-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 12px; font-size: 0.78rem; font-weight: 700; color: var(--muted);
+    }
+    .scan-log { max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
     .log-item {
       padding: 9px 12px; border-radius: 11px; background: #f8fafc;
       border: 1px solid var(--line); display: flex;
@@ -191,17 +196,110 @@
     th { background: #f8fafc; color: var(--muted); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
 
-    /* Kartu QR Ringan */
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; margin-top: 10px; }
+    /* DESAIN ID CARD LENGKAP & MODERN */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
     .id-card {
-      border: 1.5px solid var(--line); border-radius: 14px; padding: 12px;
-      text-align: center; background: #fff; page-break-inside: avoid;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.14);
+      page-break-inside: avoid;
       contain: content;
+      display: flex;
+      flex-direction: column;
     }
-    .id-card .school { font-size: 0.68rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
-    .id-card .name { font-size: 0.88rem; font-weight: 800; margin: 5px 0 2px; }
-    .id-card .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
-    .id-card canvas { display: block; margin: 0 auto 8px; width: 112px; height: 112px; }
+    .id-card-head {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: #fff;
+      padding: 12px 10px 26px;
+      text-align: center;
+      position: relative;
+    }
+    .id-card.guru .id-card-head {
+      background: linear-gradient(135deg, #1e293b, #334155);
+    }
+    .id-card-head .school {
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .id-card-head .role-pill {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      background: rgba(255, 255, 255, 0.22);
+      text-transform: uppercase;
+    }
+    .id-card-body {
+      padding: 0 12px 12px;
+      text-align: center;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .id-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      margin: -29px auto 8px;
+      border: 3px solid #fff;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      position: relative;
+      z-index: 2;
+    }
+    .id-card.guru .id-avatar { background: #e2e8f0; color: #1e293b; }
+    .id-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .id-card .name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.25;
+      margin: 2px 0 4px;
+    }
+    .id-info {
+      width: 100%;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 8px;
+      margin: 4px 0 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+    .id-info div { display: flex; justify-content: space-between; gap: 6px; padding: 1px 0; }
+    .id-info b { color: var(--text); font-weight: 700; text-align: right; }
+    .id-qr-wrap {
+      padding: 6px;
+      border: 1px dashed #cbd5e1;
+      border-radius: 10px;
+      background: #fff;
+      margin-bottom: 8px;
+    }
+    .id-card canvas { display: block; width: 104px; height: 104px; }
+    .id-card-foot {
+      background: #f1f5f9;
+      padding: 5px 8px;
+      font-size: 0.62rem;
+      color: var(--muted);
+      text-align: center;
+      font-weight: 600;
+      border-top: 1px solid var(--line);
+    }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
@@ -259,9 +357,11 @@
     }
     @media print {
       header, .nav, .no-print { display: none !important; }
-      body { background: #fff; }
+      body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .container { padding: 0; max-width: none; }
       .card { box-shadow: none; border: 0; padding: 0; }
+      .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
+      .id-card { box-shadow: none; }
     }
   </style>
 </head>
@@ -330,7 +430,7 @@
       <div class="mode-pills">
         <button class="pill active" data-mode="masuk" onclick="setMode('masuk')">Siswa Masuk</button>
         <button class="pill" data-mode="pulang" onclick="setMode('pulang')">Siswa Pulang</button>
-        <button class="pill" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
+        <button class="pill admin-only" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
       </div>
 
       <div id="acaraPickerWrap" class="hidden" style="margin-bottom:10px">
@@ -341,10 +441,14 @@
       <div id="reader"></div>
 
       <div style="margin-top:12px;display:flex;gap:8px">
-        <input id="manualCode" placeholder="Atau ketik NIS / ID Guru lalu Enter..." onkeydown="if(event.key==='Enter')submitCode(this.value)">
+        <input id="manualCode" placeholder="Atau ketik NIS lalu Enter..." onkeydown="if(event.key==='Enter')submitCode(this.value)">
         <button class="btn btn-soft" onclick="submitCode(manualCode.value)">Kirim</button>
       </div>
 
+      <div class="scan-log-head">
+        <span>Rekaman Scan Sesi Ini</span>
+        <button class="btn btn-ghost btn-sm" onclick="resetScanSession()">Bersihkan Log</button>
+      </div>
       <div class="scan-log" id="scanLog"></div>
     </div>
   </section>
@@ -378,7 +482,7 @@
       <div class="card-title">
         <span>Rekap Kehadiran</span>
         <div class="row-actions">
-          <select id="rTipe" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
+          <select id="rTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
             <option value="siswa">Siswa</option>
             <option value="guru">Guru / Acara</option>
           </select>
@@ -394,7 +498,7 @@
           <button class="btn btn-primary btn-block" onclick="loadRekap()">Tampilkan</button>
         </div>
       </div>
-      <input id="rSearch" placeholder="Cari nama, NIS/ID, kelas, atau status..." oninput="renderRekapTable()" style="margin-bottom:10px">
+      <input id="rSearch" placeholder="Cari nama, NIS, kelas, atau status..." oninput="renderRekapTable()" style="margin-bottom:10px">
       <div class="table-wrap">
         <table>
           <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
@@ -404,7 +508,7 @@
     </div>
   </section>
 
-  <!-- ACARA GURU -->
+  <!-- ACARA GURU (ADMIN ONLY) -->
   <section id="tab-acara" class="tab hidden">
     <div class="card">
       <div class="card-title">
@@ -423,19 +527,20 @@
     </div>
   </section>
 
-  <!-- KARTU (RINGAN + PAGINASI) -->
+  <!-- KARTU -->
   <section id="tab-kartu" class="tab hidden">
     <div class="card">
       <div class="card-title no-print">
-        <span>Cetak Kartu QR <small id="kCount" style="color:var(--muted);font-weight:600"></small></span>
+        <span>Cetak ID Card QR <small id="kCount" style="color:var(--muted);font-weight:600"></small></span>
         <div class="row-actions">
-          <select id="kTipe" style="width:auto;padding:7px 10px" onchange="toggleKartuTipe()">
+          <select id="kTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleKartuTipe()">
             <option value="siswa">Siswa</option>
             <option value="guru">Guru</option>
           </select>
           <select id="kKelas" style="width:auto;padding:7px 10px" onchange="resetKartu()">
             <option value="">Semua Kelas</option>
           </select>
+          <button class="btn btn-soft btn-sm" id="btnZip" onclick="exportAllPNG()">Export Semua PNG</button>
           <button class="btn btn-primary btn-sm" onclick="printAllKartu()">Cetak / PDF</button>
         </div>
       </div>
@@ -479,7 +584,7 @@
     <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
     <span>Rekap</span>
   </button>
-  <button data-tab="acara" onclick="goTab('acara')">
+  <button data-tab="acara" id="navAcara" class="admin-only" onclick="goTab('acara')">
     <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
     <span>Acara</span>
   </button>
@@ -487,7 +592,7 @@
     <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
     <span>Kartu</span>
   </button>
-  <button data-tab="admin" id="navAdmin" onclick="goTab('admin')">
+  <button data-tab="admin" id="navAdmin" class="admin-only" onclick="goTab('admin')">
     <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     <span>Admin</span>
   </button>
@@ -547,11 +652,22 @@ let state = {
   curRows: [],
   kartuLimit: KARTU_PAGE,
   qr: null,
-  lastScan: {}
+  wakeLock: null,
+  lastScan: {},
+  warnedDup: {}
 };
 
 const $ = id => document.getElementById(id);
+const isAdminUser = () => state.user && state.user.role === 'Admin';
 const today = () => new Date().toISOString().slice(0, 10);
+const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+
+async function requestWakeLock() {
+  try { if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+function releaseWakeLock() {
+  try { if (state.wakeLock) { state.wakeLock.release(); state.wakeLock = null; } } catch (e) {}
+}
 
 function playBeep(type) {
   if (!state.soundOn) return;
@@ -575,6 +691,17 @@ function toggleSound() {
     ? '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>'
     : '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
   toast(state.soundOn ? 'Suara scan aktif' : 'Suara scan dimatikan');
+}
+
+function resetScanSession() {
+  $('scanLog').innerHTML = '';
+  state.warnedDup = {};
+  state.lastScan = {};
+  state.stats = { hadir: 0, telat: 0, pulang: 0 };
+  $('stHadir').textContent = '0';
+  $('stTelat').textContent = '0';
+  $('stPulang').textContent = '0';
+  toast('Log scan & peringatan sesi dibersihkan');
 }
 
 function toast(msg, err) {
@@ -647,23 +774,33 @@ async function enterApp() {
   $('appView').classList.remove('hidden');
   $('bottomNav').classList.remove('hidden');
   $('subjudul').textContent = state.user.nama + ' • ' + state.user.role;
-  const isAdmin = state.user.role === 'Admin';
-  $('navAdmin').classList.toggle('hidden', !isAdmin);
-  $('navManual').classList.toggle('hidden', state.user.role === 'Mapel');
+
+  const isAdmin = isAdminUser();
   document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+  $('navManual').classList.toggle('hidden', state.user.role === 'Mapel');
+  if (!isAdmin) {
+    setMode('masuk');
+    $('rTipe').value = 'siswa';
+    $('kTipe').value = 'siswa';
+    $('manualCode').placeholder = 'Atau ketik NIS siswa lalu Enter...';
+  } else {
+    $('manualCode').placeholder = 'Atau ketik NIS / ID Guru lalu Enter...';
+  }
+
   renderBoot();
   buildAdminTabs();
   try {
-    const [b, ac] = await Promise.all([
-      api({ action: 'boot' }),
-      api({ action: 'acara' })
-    ]);
+    const tasks = [api({ action: 'boot' })];
+    if (isAdmin) tasks.push(api({ action: 'acara' }));
+    const [b, ac] = await Promise.all(tasks);
     state.boot = b;
-    state.acaraData = ac;
     localStorage.setItem('abs_boot', JSON.stringify(b));
+    if (isAdmin && ac) {
+      state.acaraData = ac;
+      fillAcaraOptions(ac);
+      renderAcara();
+    }
     renderBoot();
-    fillAcaraOptions(ac);
-    renderAcara();
     syncQueue();
   } catch (e) { toast('Mode offline: ' + e.message, true); }
 }
@@ -686,6 +823,9 @@ function fillAcaraOptions(ac) {
 }
 
 function goTab(id) {
+  if ((id === 'admin' || id === 'acara') && !isAdminUser()) {
+    return toast('Akses khusus Admin', true);
+  }
   document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
   $('tab-' + id).classList.remove('hidden');
   document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
@@ -696,6 +836,10 @@ function goTab(id) {
 }
 
 function setMode(m) {
+  if (m === 'guru' && !isAdminUser()) {
+    toast('Absensi guru hanya bisa dilakukan melalui akun Admin', true);
+    m = 'masuk';
+  }
   state.mode = m;
   document.querySelectorAll('#tab-scan .pill').forEach(p => p.classList.toggle('active', p.dataset.mode === m));
   $('acaraPickerWrap').classList.toggle('hidden', m !== 'guru');
@@ -707,6 +851,7 @@ function startCam() {
   state.qr = new Html5Qrcode('reader');
   $('btnStart').classList.add('hidden');
   $('btnStop').classList.remove('hidden');
+  requestWakeLock();
   state.qr.start(
     { facingMode: 'environment' },
     { fps: 10, qrbox: { width: 220, height: 220 } },
@@ -719,6 +864,7 @@ function startCam() {
 }
 
 function stopCam() {
+  releaseWakeLock();
   if (!state.qr) return;
   state.qr.stop().catch(() => {}).finally(() => {
     state.qr = null;
@@ -758,7 +904,7 @@ function showScanPopup(info, msg) {
   const icoEl = $('popupIco');
   card.className = 'popup-card';
   let svg = '<svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>';
-  if (m.includes('terlambat')) {
+  if (m.includes('terlambat') || m.includes('sudah')) {
     card.classList.add('warn');
     svg = '<svg class="ic" style="width:28px;height:28px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
   } else if (m.includes('pulang')) {
@@ -781,7 +927,7 @@ function showScanPopup(info, msg) {
   $('popupName').textContent = info.title;
   $('popupSub').textContent = info.sub;
   st.textContent = msg;
-  st.className = 'popup-status badge ' + badgeClass(msg);
+  st.className = 'popup-status badge ' + (m.includes('sudah') ? 'b-terlambat' : badgeClass(msg));
 
   $('scanPopup').classList.add('open');
   clearTimeout(window._pt);
@@ -821,6 +967,10 @@ async function submitCode(raw) {
   state.lastScan[code] = now;
 
   const curMode = state.mode;
+  if (curMode === 'guru' && !isAdminUser()) {
+    return toast('Absensi guru hanya untuk akun Admin', true);
+  }
+
   let item;
   if (curMode === 'guru') {
     const acara = $('scanAcara').value;
@@ -845,6 +995,18 @@ async function submitCode(raw) {
   try {
     const res = await api({ action: 'scan', items: [item] });
     const out = res[0] || { nis: code, msg: 'Terkirim' };
+    const isDup = String(out.msg).toLowerCase().includes('sudah');
+
+    if (isDup) {
+      const dupKey = `${curMode}_${code}`;
+      if (!state.warnedDup[dupKey]) {
+        state.warnedDup[dupKey] = true;
+        showScanPopup(info, out.msg);
+        playBeep('warn');
+      }
+      return;
+    }
+
     addLog(out.nis, out.msg, curMode);
     showScanPopup(info, out.msg);
     updateStats(out.msg);
@@ -868,7 +1030,9 @@ async function syncQueue() {
     state.queue = [];
     localStorage.setItem('abs_queue', '[]');
     updateNet();
-    res.forEach(r => addLog(r.nis, r.msg));
+    res.forEach(r => {
+      if (!String(r.msg).toLowerCase().includes('sudah')) addLog(r.nis, r.msg);
+    });
     toast(res.length + ' data offline berhasil disinkronkan');
   } catch (e) { toast('Gagal sinkron: ' + e.message, true); }
 }
@@ -901,6 +1065,7 @@ async function saveManual() {
 }
 
 function toggleRekapTipe() {
+  if (!isAdminUser()) $('rTipe').value = 'siswa';
   const isGuru = $('rTipe').value === 'guru';
   $('rKelasWrap').classList.toggle('hidden', isGuru);
   $('rekapHead').innerHTML = isGuru
@@ -911,7 +1076,7 @@ function toggleRekapTipe() {
 }
 
 function renderRekapTable() {
-  const isGuru = $('rTipe').value === 'guru';
+  const isGuru = $('rTipe').value === 'guru' && isAdminUser();
   const q = ($('rSearch').value || '').toLowerCase().trim();
   const rows = state.rekap.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
   if (isGuru) {
@@ -927,7 +1092,7 @@ function renderRekapTable() {
 
 async function loadRekap() {
   const dari = $('rDari').value, sampai = $('rSampai').value;
-  if ($('rTipe').value === 'guru') {
+  if ($('rTipe').value === 'guru' && isAdminUser()) {
     try {
       const ac = await api({ action: 'acara' });
       state.acaraData = ac;
@@ -936,13 +1101,9 @@ async function loadRekap() {
         .map(ab => {
           const a = acaraMap[ab.AcaraID] || {};
           return {
-            Tanggal: a.Tanggal || '',
-            Acara: a.Nama || ab.AcaraID,
-            ID_Guru: ab.GuruID,
-            Nama: ab.Nama,
-            Waktu: ab.Waktu || '-',
-            Status: ab.Status,
-            Catatan: ab.Catatan || ''
+            Tanggal: a.Tanggal || '', Acara: a.Nama || ab.AcaraID,
+            ID_Guru: ab.GuruID, Nama: ab.Nama, Waktu: ab.Waktu || '-',
+            Status: ab.Status, Catatan: ab.Catatan || ''
           };
         })
         .filter(r => r.Tanggal >= dari && r.Tanggal <= sampai)
@@ -961,7 +1122,7 @@ async function loadRekap() {
 function exportExcel() {
   if (!state.rekap.length) return toast('Muat data rekap dulu', true);
   if (typeof XLSX === 'undefined') return toast('Library Excel belum siap', true);
-  const tipe = $('rTipe').value === 'guru' ? 'Guru' : 'Siswa';
+  const tipe = ($('rTipe').value === 'guru' && isAdminUser()) ? 'Guru' : 'Siswa';
   const ws = XLSX.utils.json_to_sheet(state.rekap);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Rekap ' + tipe);
@@ -971,7 +1132,7 @@ function exportExcel() {
 function exportPDF() {
   if (!state.rekap.length) return toast('Muat data rekap dulu', true);
   if (!window.jspdf) return toast('Library PDF belum siap', true);
-  const isGuru = $('rTipe').value === 'guru';
+  const isGuru = $('rTipe').value === 'guru' && isAdminUser();
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   doc.text(`Rekap Absensi ${isGuru ? 'Guru' : 'Siswa'} - ` + (state.boot.sekolah || ''), 14, 15);
@@ -988,6 +1149,7 @@ function exportPDF() {
 }
 
 async function loadAcara() {
+  if (!isAdminUser()) return;
   try {
     state.acaraData = await api({ action: 'acara' });
     fillAcaraOptions(state.acaraData);
@@ -996,11 +1158,11 @@ async function loadAcara() {
 }
 
 function renderAcara() {
+  if (!isAdminUser()) return;
   const id = $('acFilter').value;
   const a = (state.acaraData.acara || []).find(x => x.ID === id);
   if (!a) { $('acaraBody').innerHTML = ''; $('acInfo').textContent = ''; return; }
   $('acInfo').textContent = `Tanggal: ${a.Tanggal} • Jam: ${a.Jam||'-'} • Batas: ${a.Batas||'-'} • Tempat: ${a.Tempat||'-'}`;
-  const isAdmin = state.user.role === 'Admin';
   $('acaraBody').innerHTML = (state.acaraData.guru || []).map(g => {
     const ab = (state.acaraData.absen || []).find(x => x.AcaraID === id && x.GuruID === g.ID) || {};
     const st = ab.Status || 'Belum';
@@ -1008,11 +1170,11 @@ function renderAcara() {
       <td>${g.ID}</td><td>${g.Nama}</td><td>${g.Jabatan||''}</td>
       <td>${ab.Waktu||'-'}</td>
       <td><span class="badge ${st==='Belum'?'':badgeClass(st)}">${st}</span></td>
-      ${isAdmin ? `<td>
+      <td>
         <select onchange="if(this.value)setStatusGuru('${id}','${g.ID}',this.value);this.value=''" style="width:auto;padding:5px 8px;font-size:0.76rem">
           <option value="">Ubah...</option><option>Sakit</option><option>Izin</option><option>Alpa</option>
         </select>
-      </td>` : ''}
+      </td>
     </tr>`;
   }).join('');
 }
@@ -1025,10 +1187,10 @@ async function setStatusGuru(acara, guru, status) {
   } catch (e) { toast(e.message, true); }
 }
 
-/* KARTU QR SUPER RINGAN (PAGINASI + CHUNK RENDER) */
+/* ID CARD LENGKAP & RINGAN */
 function toggleKartuTipe() {
-  const isGuru = $('kTipe').value === 'guru';
-  $('kKelas').classList.toggle('hidden', isGuru);
+  if (!isAdminUser()) $('kTipe').value = 'siswa';
+  $('kKelas').classList.toggle('hidden', $('kTipe').value === 'guru');
   resetKartu();
 }
 
@@ -1038,26 +1200,163 @@ function resetKartu() {
 }
 
 function getFilteredKartuList() {
-  const tipe = $('kTipe').value;
+  const tipe = ($('kTipe').value === 'guru' && isAdminUser()) ? 'guru' : 'siswa';
   const q = ($('kSearch').value || '').toLowerCase().trim();
   if (tipe === 'guru') {
     return (state.acaraData.guru || [])
       .filter(g => !q || `${g.ID} ${g.Nama} ${g.Jabatan||''}`.toLowerCase().includes(q))
-      .map(g => ({ code: String(g.ID), name: g.Nama, meta: `ID: ${g.ID}${g.Jabatan ? ' • ' + g.Jabatan : ''}`, file: `QR_Guru_${g.Nama}` }));
+      .map(g => ({
+        tipe: 'guru',
+        roleLabel: 'Kartu Guru / Pegawai',
+        code: String(g.ID),
+        codeLabel: 'ID Guru',
+        name: g.Nama,
+        subLabel: 'Jabatan',
+        subVal: g.Jabatan || '-',
+        foto: g.Foto || '',
+        file: `ID_Guru_${g.ID}_${g.Nama}`
+      }));
   }
   const k = $('kKelas').value;
   return (state.boot.siswa || [])
     .filter(s => (!k || s.Kelas === k) && (!q || `${s.NIS} ${s.Nama} ${s.Kelas}`.toLowerCase().includes(q)))
-    .map(s => ({ code: String(s.NIS), name: s.Nama, meta: `NIS: ${s.NIS} • ${s.Kelas}`, file: `QR_${s.NIS}_${s.Nama}` }));
+    .map(s => ({
+      tipe: 'siswa',
+      roleLabel: 'Kartu Pelajar',
+      code: String(s.NIS),
+      codeLabel: 'NIS',
+      name: s.Nama,
+      subLabel: 'Kelas',
+      subVal: s.Kelas || '-',
+      foto: s.Foto || '',
+      file: `ID_Siswa_${s.NIS}_${s.Nama}`
+    }));
 }
 
-function downloadQR(idx, filename) {
-  const canvas = $('qrc_' + idx);
-  if (!canvas) return toast('QR belum siap', true);
+function drawIdCardToCanvas(canvas, qrCanvas, item) {
+  const w = canvas.width = 320;
+  const h = canvas.height = 460;
+  const ctx = canvas.getContext('2d');
+  const isGuru = item.tipe === 'guru';
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+
+  // Header
+  ctx.fillStyle = isGuru ? '#1e293b' : '#0f766e';
+  ctx.fillRect(0, 0, w, 92);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText((state.boot.sekolah || 'SEKOLAH').toUpperCase().slice(0, 30), w / 2, 30);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.22)';
+  ctx.fillRect(w / 2 - 75, 42, 150, 22);
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(item.roleLabel.toUpperCase(), w / 2, 57);
+
+  // Avatar Circle
+  ctx.beginPath();
+  ctx.arc(w / 2, 92, 34, 0, Math.PI * 2);
+  ctx.fillStyle = isGuru ? '#e2e8f0' : '#ccfbf1';
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#ffffff';
+  ctx.stroke();
+
+  ctx.fillStyle = isGuru ? '#1e293b' : '#115e59';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText(initials(item.name), w / 2, 99);
+
+  // Nama
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 18px sans-serif';
+  ctx.fillText(item.name.slice(0, 24), w / 2, 154);
+
+  // Info Box
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(24, 170, w - 48, 56);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(24, 170, w - 48, 56);
+
+  ctx.font = '13px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#64748b';
+  ctx.fillText(item.codeLabel, 38, 193);
+  ctx.fillText(item.subLabel, 38, 214);
+
+  ctx.textAlign = 'right';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillStyle = '#0f172a';
+  ctx.fillText(item.code, w - 38, 193);
+  ctx.fillText(item.subVal.slice(0, 18), w - 38, 214);
+
+  // QR Box
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeRect(w / 2 - 84, 242, 168, 168);
+  new QRious({ element: qrCanvas, value: item.code, size: 152, level: 'M' });
+  ctx.drawImage(qrCanvas, w / 2 - 76, 250, 152, 152);
+
+  // Footer
+  ctx.fillStyle = '#f1f5f9';
+  ctx.fillRect(0, h - 32, w, 32);
+  ctx.fillStyle = '#64748b';
+  ctx.textAlign = 'center';
+  ctx.font = '11px sans-serif';
+  ctx.fillText('Pindai QR untuk mencatat kehadiran', w / 2, h - 12);
+}
+
+function downloadSingleCard(idx) {
+  const item = getFilteredKartuList()[idx];
+  if (!item) return;
+  const c = document.createElement('canvas');
+  const q = document.createElement('canvas');
+  drawIdCardToCanvas(c, q, item);
   const a = document.createElement('a');
-  a.href = canvas.toDataURL('image/png');
-  a.download = filename.replace(/[^a-zA-Z0-9_-]/g, '_') + '.png';
+  a.href = c.toDataURL('image/png');
+  a.download = item.file.replace(/[^a-zA-Z0-9_-]/g, '_') + '.png';
   a.click();
+}
+
+async function exportAllPNG() {
+  if (typeof JSZip === 'undefined' || typeof QRious === 'undefined') {
+    return toast('Library ZIP/QR belum siap, coba lagi', true);
+  }
+  const fullList = getFilteredKartuList();
+  if (!fullList.length) return toast('Tidak ada kartu untuk diekspor', true);
+
+  const btn = $('btnZip');
+  btn.disabled = true;
+  btn.textContent = `Memproses (0/${fullList.length})...`;
+
+  const zip = new JSZip();
+  const canvas = document.createElement('canvas');
+  const qrCanvas = document.createElement('canvas');
+
+  for (let i = 0; i < fullList.length; i++) {
+    drawIdCardToCanvas(canvas, qrCanvas, fullList[i]);
+    const blob = await new Promise(res => canvas.toBlob(res, 'image/png'));
+    zip.file(fullList[i].file.replace(/[^a-zA-Z0-9_-]/g, '_') + '.png', blob);
+    if (i % 10 === 0) {
+      btn.textContent = `Memproses (${i + 1}/${fullList.length})...`;
+      await new Promise(r => setTimeout(r, 0));
+    }
+  }
+
+  const content = await zip.generateAsync({ type: 'blob' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(content);
+  const tipe = ($('kTipe').value === 'guru' && isAdminUser()) ? 'Guru' : ($('kKelas').value || 'Semua_Kelas');
+  a.download = `ID_Card_${tipe}.zip`.replace(/\s+/g, '_');
+  a.click();
+  URL.revokeObjectURL(a.href);
+
+  btn.disabled = false;
+  btn.textContent = 'Export Semua PNG';
+  toast(`${fullList.length} ID Card PNG berhasil diunduh (.zip)`);
 }
 
 function renderKartu(renderAll = false, onDone = null) {
@@ -1071,12 +1370,28 @@ function renderKartu(renderAll = false, onDone = null) {
 
   $('kCount').textContent = `(${list.length} dari ${fullList.length})`;
   $('cardsGrid').innerHTML = list.length ? list.map((item, i) => `
-    <div class="id-card">
-      <div class="school">${state.boot.sekolah || 'Sekolah'}</div>
-      <div class="name">${item.name}</div>
-      <div class="meta">${item.meta}</div>
-      <canvas id="qrc_${i}" width="112" height="112"></canvas>
-      <button class="btn btn-soft btn-sm no-print" onclick="downloadQR(${i},'${item.file}')">Simpan PNG</button>
+    <div class="id-card ${item.tipe}">
+      <div class="id-card-head">
+        <div class="school">${state.boot.sekolah || 'Sekolah'}</div>
+        <span class="role-pill">${item.roleLabel}</span>
+      </div>
+      <div class="id-card-body">
+        <div class="id-avatar">
+          ${item.foto && String(item.foto).startsWith('http')
+            ? `<img src="${item.foto}" alt="${item.name}">`
+            : initials(item.name)}
+        </div>
+        <div class="name">${item.name}</div>
+        <div class="id-info">
+          <div><span>${item.codeLabel}</span><b>${item.code}</b></div>
+          <div><span>${item.subLabel}</span><b>${item.subVal}</b></div>
+        </div>
+        <div class="id-qr-wrap">
+          <canvas id="qrc_${i}" width="104" height="104"></canvas>
+        </div>
+        <button class="btn btn-soft btn-sm no-print" onclick="downloadSingleCard(${i})">Simpan PNG</button>
+      </div>
+      <div class="id-card-foot">Pindai QR untuk mencatat kehadiran</div>
     </div>
   `).join('') : '<p style="color:var(--muted)">Tidak ada data ditemukan.</p>';
 
@@ -1092,7 +1407,7 @@ function renderKartu(renderAll = false, onDone = null) {
     const end = Math.min(idx + 12, list.length);
     for (; idx < end; idx++) {
       const el = $('qrc_' + idx);
-      if (el) new QRious({ element: el, value: list[idx].code, size: 112, level: 'M' });
+      if (el) new QRious({ element: el, value: list[idx].code, size: 104, level: 'M' });
     }
     if (idx < list.length) requestAnimationFrame(step);
     else if (onDone) onDone();
