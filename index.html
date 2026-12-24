@@ -292,6 +292,91 @@
       justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem;
     }
 
+    /* KARTU DETAIL ACARA DI MENU SCAN QR */
+    .acara-card {
+      margin-top: 10px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #99f6e4;
+      background: linear-gradient(135deg, #f0fdfa 0%, #ffffff 100%);
+      box-shadow: 0 6px 18px -8px rgba(15, 118, 110, 0.18);
+    }
+    .acara-card-top {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .acara-card-top h4 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+    }
+    .acara-card-top .acara-badge {
+      background: rgba(255, 255, 255, 0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .acara-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+      padding: 12px 14px 8px;
+    }
+    .acara-meta-item {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 8px 10px;
+    }
+    .acara-meta-item small {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .acara-meta-item b {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .acara-stats {
+      display: flex;
+      gap: 8px;
+      padding: 0 14px 12px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .acara-stat-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .acara-stat-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .acara-ket {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-style: italic;
+    }
+
     .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .b-hadir { background: var(--success-soft); color: var(--success); }
     .b-terlambat { background: var(--accent-soft); color: #b45309; }
@@ -631,9 +716,10 @@
           <button class="pill admin-only" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
         </div>
 
-        <div id="acaraPickerWrap" class="hidden" style="margin-bottom:10px">
+        <div id="acaraPickerWrap" class="hidden" style="margin-bottom:14px">
           <label>Pilih Acara Guru</label>
-          <select id="scanAcara"></select>
+          <select id="scanAcara" onchange="renderScanAcaraDetail()"></select>
+          <div id="scanAcaraDetail"></div>
         </div>
 
         <div id="reader"></div>
@@ -1050,10 +1136,73 @@ async function loadDashboard() {
   }
 }
 
+function renderScanAcaraDetail() {
+  const wrap = $('scanAcaraDetail');
+  if (!wrap) return;
+  const id = $('scanAcara').value;
+  const a = (state.acaraData.acara || []).find(x => x.ID === id);
+  if (!a) {
+    wrap.innerHTML = '';
+    return;
+  }
+
+  const ikut = (a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+  const daftarGuru = (state.acaraData.guru || []).filter(g => !ikut.length || ikut.includes(g.ID));
+  const absenAcara = (state.acaraData.absen || []).filter(x => x.AcaraID === id);
+
+  let hadir = 0, telat = 0, izin = 0;
+  const tercatat = new Set();
+  absenAcara.forEach(ab => {
+    tercatat.add(ab.GuruID);
+    const st = String(ab.Status || '').toLowerCase();
+    if (st === 'hadir') hadir++;
+    else if (st === 'terlambat') telat++;
+    else if (st === 'sakit' || st === 'izin' || st === 'alpa') izin++;
+  });
+  const belum = Math.max(0, daftarGuru.length - tercatat.size);
+
+  wrap.innerHTML = `
+    <div class="acara-card">
+      <div class="acara-card-top">
+        <h4>${a.Nama || 'Acara Guru'}</h4>
+        <span class="acara-badge">${a.Tanggal || '-'}</span>
+      </div>
+      <div class="acara-meta">
+        <div class="acara-meta-item">
+          <small>Jam Mulai</small>
+          <b>${a.Jam || '-'} WIB</b>
+        </div>
+        <div class="acara-meta-item">
+          <small>Batas Telat</small>
+          <b>${a.Batas || '-'} WIB</b>
+        </div>
+        <div class="acara-meta-item">
+          <small>Tempat</small>
+          <b>${a.Tempat || '-'}</b>
+        </div>
+        <div class="acara-meta-item">
+          <small>Total Peserta</small>
+          <b>${daftarGuru.length} Guru</b>
+        </div>
+      </div>
+      <div class="acara-stats">
+        <div class="acara-stat-pills">
+          <span class="acara-stat-pill b-hadir">Hadir: ${hadir}</span>
+          <span class="acara-stat-pill b-terlambat">Terlambat: ${telat}</span>
+          <span class="acara-stat-pill b-sakit">Izin/Sakit/Alpa: ${izin}</span>
+          <span class="acara-stat-pill b-alpa">Belum: ${belum}</span>
+        </div>
+        ${a.Keterangan ? `<div class="acara-ket">${a.Keterangan}</div>` : ''}
+      </div>
+    </div>
+  `;
+}
+
 function fillAcaraOptions(ac) {
   const opts = (ac.acara || []).map(a => `<option value="${a.ID}">${a.Nama} (${a.Tanggal})</option>`).join('');
   $('scanAcara').innerHTML = opts || '<option value="">Belum ada acara</option>';
   $('acFilter').innerHTML = opts || '<option value="">Belum ada acara</option>';
+  renderScanAcaraDetail();
 }
 
 function goTab(id) {
@@ -1079,6 +1228,7 @@ function setMode(m) {
   state.mode = m;
   document.querySelectorAll('#tab-scan .pill').forEach(p => p.classList.toggle('active', p.dataset.mode === m));
   $('acaraPickerWrap').classList.toggle('hidden', m !== 'guru');
+  if (m === 'guru') renderScanAcaraDetail();
 }
 
 function startCam() {
