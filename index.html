@@ -36,7 +36,7 @@ th{background:var(--g);color:#fff;text-align:left}td,th{padding:10px 12px;border
 [hidden]{display:none!important}
 @media(min-width:800px){body.in{padding-left:200px}nav{top:0;right:auto;width:200px;flex-direction:column;border-right:1px solid var(--line);padding:14px 10px}
 nav button{flex:0 0 auto;flex-direction:row;gap:10px;font-size:.95rem;padding:12px}.wrap{padding-bottom:30px}}
-@media print{header,nav,#title,.no{display:none!important}body.in{padding:0}.wrap{padding:0}main{border:0;padding:0}}
+@media print{header,nav,#title,.no,#app>:not(#out){display:none!important}body.in{padding:0}.wrap{padding:0}main{border:0;padding:0}}
 </style></head><body>
 <header><b id="judul">Absensi Siswa</b><span id="net"></span></header>
 <nav id="nav" hidden></nav>
@@ -73,7 +73,7 @@ function login() {
   });
 }
 async function start() {
-  const menu = {scan:'Scan', home:'Dashboard', manual:'Input manual', rekap:'Laporan', kartu:'Kartu', admin:'Data', akun:'Akun'};
+  const menu = {scan:'Scan', home:'Dashboard', manual:'Input manual', rekap:'Laporan', kartu:'Kartu', admin:'Data', akun:'Akun', acara:'Acara guru'};
   if (me.role !== 'Admin') delete menu.admin;
   if (me.role === 'Mapel') delete menu.manual;
   $('nav').hidden = false; document.body.classList.add('in');
@@ -88,11 +88,13 @@ async function stop() { if (cam?.isScanning) await cam.stop(); }
 async function go(page) { await stop(); if (!me) return;
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === page));
   $('title').textContent = TITLE[page]; $('title').hidden = false; pages[page](); }
-const ICON = {scan:'📷',home:'📊',manual:'📝',rekap:'📁',kartu:'🪪',admin:'🗂️',akun:'👤'};
-const TITLE = {scan:'Scan kehadiran',home:'Kehadiran hari ini',manual:'Input manual',rekap:'Laporan',kartu:'Kartu pelajar',admin:'Data sekolah',akun:'Akun saya'};
+const ICON = {scan:'📷',home:'📊',manual:'📝',rekap:'📁',kartu:'🪪',admin:'🗂️',akun:'👤', acara:'🎤'};
+const TITLE = {scan:'Scan kehadiran',home:'Kehadiran hari ini',manual:'Input manual',rekap:'Laporan',kartu:'Kartu pelajar',admin:'Data sekolah',akun:'Akun saya', acara:'Absensi guru per acara'};
 
 const pages = {
+  acara: pageAcara,
   scan() {
+    onScan = hadir;
     $('app').innerHTML = `<select id="mode"><option value="masuk">Masuk</option><option value="pulang">Pulang</option></select>
       <select id="cams"></select><button id="on">Nyalakan kamera</button><div id="reader"></div>
       <div id="hasil">Arahkan kartu ke kamera</div>
@@ -154,13 +156,14 @@ const pages = {
     $('k').onchange = draw; draw();
   },
   admin() {
-    $('app').innerHTML = `<select id="tb">${opt(['Siswa','Kelas','Jadwal','Users','Setting'])}</select><div id="form" class="f"></div><div id="out"></div>`;
+    $('app').innerHTML = `<select id="tb">${opt(['Siswa','Kelas','Jadwal','Users','Setting','Guru','Acara'])}</select><div id="form" class="f"></div><div id="out"></div>`;
     const load = () => run(async () => {
       const tabel = $('tb').value, r = await api('list', {tabel});
       const head = r.head.filter(h => h!=='Hash' && h!=='Salt'); if (tabel==='Users') head.push('Password');
       data = r.rows;
       $('form').innerHTML = head.map(h => h==='Role' ? `<select data-k="Role">${opt(['Admin','Wali','Mapel'])}</select>`
-        : `<input data-k="${h}" placeholder="${h}">`).join('') + (tabel==='Siswa'?'Foto siswa: <input id="ft" type="file" accept="image/*">':'') + '<button id="ok">Simpan</button><button id="del">Hapus</button>';
+        : tabel==='Acara' && ['Tanggal','Jam','Batas'].includes(h) ? `<label>${h==='Batas'?'Batas terlambat':h==='Jam'?'Jam mulai':h}<input data-k="${h}" type="${h==='Tanggal'?'date':'time'}"></label>`
+        : `<input data-k="${h}" placeholder="${h==='Peserta'?'Peserta: ID guru dipisah koma (kosong = semua)':h}">`).join('') + (['Siswa','Guru'].includes(tabel)?'Foto: <input id="ft" type="file" accept="image/*">':'') + '<button id="ok">Simpan</button><button id="del">Hapus</button>';
       const fields = () => [...document.querySelectorAll('[data-k]')];
       $('out').innerHTML = '<p>Klik baris untuk mengubah.</p>' + table(head.filter(h=>h!=='Password'), data.map(x => head.filter(h=>h!=='Password').map(h=>x[h])));
       [...$('out').querySelectorAll('tr')].slice(1).forEach((tr,i) => tr.onclick = () => { fields().forEach(f => f.value = data[i][f.dataset.k] || ''); scrollTo(0,0); });
@@ -181,6 +184,56 @@ const pages = {
     $('go').onclick = () => run(async () => { alert(await api('password', {baru:$('p').value})); logout(); });
   }
 };
+
+let onScan;
+async function pageAcara() {
+  let d = get('acara', {acara:[],guru:[],absen:[]});
+  const muat = async () => { try { d = await api('acara'); set('acara', d); } catch (e) { console.warn(e); } };
+  $('app').innerHTML = 'Memuat...';
+  await muat();
+  $('app').innerHTML = `<div class="f"><select id="ac">${d.acara.map(a=>`<option value="${esc(a.ID)}">${esc(a.Tanggal+' - '+a.Nama)}</option>`).join('')}</select></div>
+    <select id="cams"></select><button id="on">Nyalakan kamera</button><div id="reader"></div><div id="hasil">Arahkan kartu guru ke kamera</div>
+    ${me.role==='Admin' ? `<select id="gr">${d.guru.map(g=>`<option value="${esc(g.ID)}">${esc(g.Nama)}</option>`).join('')}</select><select id="st">${opt(['Sakit','Izin','Alpa'])}</select><input id="ct" placeholder="Catatan"><button id="simpan">Simpan status</button><br>` : ''}
+    <button id="lap">Tampilkan rekap</button><button id="xl">Excel</button><button id="pdf">PDF</button><button id="kartu">Cetak kartu guru</button><div id="out"></div>`;
+  const acara = () => d.acara.find(a => a.ID === $('ac').value);
+  const head = ['ID','Nama','Jabatan','Waktu','Status','Catatan'];
+  const baris = () => {
+    const a = acara(); if (!a) return [];
+    const ikut = a.Peserta.split(',').map(x=>x.trim()).filter(String);
+    return d.guru.filter(g => !ikut.length || ikut.includes(g.ID)).map(g => {
+      const x = d.absen.find(y => y.AcaraID===a.ID && y.GuruID===g.ID) || {};
+      return [g.ID, g.Nama, g.Jabatan, x.Waktu||'', x.Status||'Belum absen', x.Catatan||''];
+    });
+  };
+  const tampil = () => run(async () => { await muat(); $('out').innerHTML = table(head, baris()); });
+  onScan = id => {
+    if (Date.now() - (last['g'+id]||0) < 4000) return;
+    last['g'+id] = Date.now();
+    const g = d.guru.find(x => x.ID === id), a = acara();
+    if (!a || !g) return $('hasil').textContent = a ? 'Kartu guru tidak terdaftar: '+id : 'Buat acara dulu di menu Data';
+    $('hasil').innerHTML = (g.Foto ? `<img src="${esc(g.Foto)}" alt="Foto guru">` : '') + `<b>${esc(g.Nama)}</b><br>${esc(a.Nama)}<div id="srv">Menunggu dikirim ke server</div>`;
+    set('q', [...get('q',[]), {acara:a.ID, guru:id, ts:new Date().toISOString()}]);
+    sync();
+  };
+  $('on').onclick = () => kamera();
+  $('cams').onchange = () => kamera($('cams').value);
+  $('lap').onclick = tampil;
+  if ($('simpan')) $('simpan').onclick = () => run(async () => {
+    alert(await api('statusGuru', {acara:$('ac').value, guru:$('gr').value, status:$('st').value, catatan:$('ct').value}));
+    tampil();
+  });
+  const nama = () => 'Absensi_Guru_'+(acara()?.Nama||'')+'_'+(acara()?.Tanggal||'');
+  $('xl').onclick = () => run(async () => { await muat(); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head,...baris()]), 'Rekap'); XLSX.writeFile(wb, nama()+'.xlsx'); });
+  $('pdf').onclick = () => run(async () => { await muat(); const p = new jspdf.jsPDF(); p.text(nama().replaceAll('_',' '),14,14); p.autoTable({head:[head], body:baris(), startY:20}); p.save(nama()+'.pdf'); });
+  $('kartu').onclick = () => {
+    $('out').innerHTML = '<button class="no" onclick="print()">Cetak</button><br>';
+    d.guru.forEach(g => {
+      const k = document.createElement('div'); k.className = 'kartu';
+      k.innerHTML = `<b>${esc(boot.sekolah)}</b><div></div>${esc(g.Nama)}<br>${esc(g.ID)}`;
+      $('out').append(k); new QRCode(k.querySelector('div'), {text:g.ID, width:140, height:140});
+    });
+  };
+}
 
 // Kompres foto agar unggahan ringan
 async function foto(input) {
@@ -205,7 +258,7 @@ async function kamera(id) {
       $('cams').value = id;
     }
     await cam.start(id, {fps:10, qrbox:(w,h) => { const s = Math.floor(Math.min(w,h)*.7); return {width:s, height:s}; }},
-      text => hadir(text.trim()));
+      text => onScan(text.trim()));
   } catch (e) {
     alert('Kamera gagal: '+(e.message||e)+'\nIzinkan kamera di pengaturan situs, tutup aplikasi lain yang memakai kamera, dan buka di Chrome/Safari (bukan dari dalam WhatsApp).');
   }
