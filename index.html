@@ -166,6 +166,7 @@
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -398,7 +399,7 @@
       box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
     }
     .hidden { display: none !important; }
-    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .queue-bar {
       background: var(--accent-soft);
       color: #92400e;
@@ -581,9 +582,15 @@
   <section id="tab-kartu" class="tab hidden">
     <div class="card">
       <div class="card-title no-print">
-        <span>Cetak Kartu Pelajar QR</span>
+        <span>Cetak Kartu QR</span>
         <div class="row-actions">
-          <select id="kKelas" style="width:auto;padding:7px 10px" onchange="renderKartu()"><option value="">Semua Kelas</option></select>
+          <select id="kTipe" style="width:auto;padding:7px 10px" onchange="toggleKartuTipe()">
+            <option value="siswa">Siswa</option>
+            <option value="guru">Guru</option>
+          </select>
+          <select id="kKelas" style="width:auto;padding:7px 10px" onchange="renderKartu()">
+            <option value="">Semua Kelas</option>
+          </select>
           <button class="btn btn-primary btn-sm" onclick="window.print()">Cetak / PDF</button>
         </div>
       </div>
@@ -773,6 +780,7 @@ function goTab(id) {
   if (id !== 'scan') stopCam();
   if (id === 'admin') loadCrud(state.curTable);
   if (id === 'acara') loadAcara();
+  if (id === 'kartu') renderKartu();
 }
 
 function setMode(m) {
@@ -943,6 +951,7 @@ async function loadAcara() {
     $('scanAcara').innerHTML = opts || '<option value="">Belum ada acara</option>';
     $('acFilter').innerHTML = opts || '<option value="">Belum ada acara</option>';
     renderAcara();
+    renderKartu();
   } catch (e) { toast(e.message, true); }
 }
 
@@ -976,17 +985,40 @@ async function setStatusGuru(acara, guru, status) {
   } catch (e) { toast(e.message, true); }
 }
 
+function toggleKartuTipe() {
+  const isGuru = $('kTipe').value === 'guru';
+  $('kKelas').classList.toggle('hidden', isGuru);
+  renderKartu();
+}
+
 function renderKartu() {
+  const tipe = $('kTipe') ? $('kTipe').value : 'siswa';
+  if (tipe === 'guru') {
+    const list = state.acaraData.guru || [];
+    $('cardsGrid').innerHTML = list.length ? list.map((g, i) => `
+      <div class="id-card">
+        <div class="school">${state.boot.sekolah || 'Sekolah'}</div>
+        <div class="name">${g.Nama}</div>
+        <div class="meta">ID: ${g.ID}${g.Jabatan ? ' • ' + g.Jabatan : ''}</div>
+        <div class="qr-box" id="qr_${i}"></div>
+      </div>
+    `).join('') : '<p style="color:var(--muted)">Belum ada data guru.</p>';
+    list.forEach((g, i) => {
+      new QRCode($('qr_' + i), { text: g.ID, width: 112, height: 112 });
+    });
+    return;
+  }
+
   const k = $('kKelas').value;
   const list = (state.boot.siswa || []).filter(s => !k || s.Kelas === k);
-  $('cardsGrid').innerHTML = list.map((s, i) => `
+  $('cardsGrid').innerHTML = list.length ? list.map((s, i) => `
     <div class="id-card">
       <div class="school">${state.boot.sekolah || 'Sekolah'}</div>
       <div class="name">${s.Nama}</div>
       <div class="meta">NIS: ${s.NIS} • ${s.Kelas}</div>
       <div class="qr-box" id="qr_${i}"></div>
     </div>
-  `).join('');
+  `).join('') : '<p style="color:var(--muted)">Belum ada data siswa.</p>';
   list.forEach((s, i) => {
     new QRCode($('qr_' + i), { text: s.NIS, width: 112, height: 112 });
   });
