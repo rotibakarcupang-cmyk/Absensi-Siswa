@@ -1,301 +1,70 @@
 <!DOCTYPE html>
-<html lang="id"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Absensi Siswa</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-:root{--g:#0b4a3f;--g2:#13725f;--e:#e9b44c;--bg:#f3f6f4;--t:#14231f;--line:#dbe5e0}
-*{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--t)}
-header{background:linear-gradient(120deg,var(--g),var(--g2));color:#fff;padding:18px 20px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:4px solid var(--e)}
-#judul{font-size:1.25rem;font-weight:800}#net{font-size:.8rem;background:#ffffff26;padding:6px 12px;border-radius:99px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;overflow-x:auto;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1 0 74px;background:none;color:#5b706a;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
-nav button span{font-size:1.35rem}nav button.on{background:#e2f1ea;color:var(--g)}
-.wrap{max-width:900px;margin:auto;padding:20px 16px 110px}#title{margin:0 0 14px;font-size:1.5rem;font-weight:800}
-main{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
-input,select,button{font:inherit;border-radius:10px;padding:11px 14px;margin:4px 2px;max-width:100%}
-input,select{border:1px solid var(--line);background:#fbfdfc}input:focus,select:focus{outline:3px solid #13725f55}
-button{border:0;background:var(--g);color:#fff;font-weight:600;cursor:pointer}button:hover{filter:brightness(1.12)}
-#del,#pdf{background:#a63a32}#xl{background:#1d7a46}
-.f input,.f select,.f button{display:block;width:100%;margin:8px 0}
-.login{max-width:360px;margin:6vh auto;text-align:center}.login .logo{font-size:3.2rem}
-#reader{max-width:420px;margin:12px auto;border-radius:16px;overflow:hidden}
-#hasil{margin:12px 0;padding:22px;border-radius:16px;border:2px dashed var(--line);text-align:center;font-size:1.25rem}
-#hasil img{width:130px;height:160px;object-fit:cover;display:block;margin:0 auto 10px;border-radius:12px}#nis{width:100%}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:18px}
-.stat{border-radius:14px;padding:14px;color:#fff}.stat b{display:block;font-size:2rem;font-weight:800}
-.scroll{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:.9rem}
-th{background:var(--g);color:#fff;text-align:left}td,th{padding:10px 12px;border-bottom:1px solid var(--line)}tr:nth-child(even) td{background:#f5f9f7}
-.kartu{display:inline-block;width:210px;margin:6px;text-align:center;border:2px solid var(--g);border-radius:14px;overflow:hidden;padding-bottom:12px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.kartu b{display:block;background:var(--g);color:#fff;padding:10px;font-size:.85rem}.kartu div{display:flex;justify-content:center;margin:12px}
-[hidden]{display:none!important}
-@media(min-width:800px){body.in{padding-left:200px}nav{top:0;right:auto;width:200px;flex-direction:column;border-right:1px solid var(--line);padding:14px 10px}
-nav button{flex:0 0 auto;flex-direction:row;gap:10px;font-size:.95rem;padding:12px}.wrap{padding-bottom:30px}}
-@media print{header,nav,#title,.no,#app>:not(#out){display:none!important}body.in{padding:0}.wrap{padding:0}main{border:0;padding:0}}
-</style></head><body>
-<header><b id="judul">Absensi Siswa</b><span id="net"></span></header>
-<nav id="nav" hidden></nav>
-<div class="wrap"><h1 id="title" hidden></h1><main id="app"></main></div>
-<script>
-const API = 'https://script.google.com/macros/s/AKfycbwtmM-7AaJ_BzuO0tn821O35ezV5r9FvLv_1U1AHuDCUMb5EIJD9Axh9zHJO00a4gcX/exec';
-const $ = id => document.getElementById(id);
-const get = (k,d) => JSON.parse(localStorage.getItem(k)) ?? d;
-const set = (k,v) => localStorage.setItem(k, JSON.stringify(v));
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#'+c.charCodeAt(0)+';');
-const today = (d=new Date()) => d.toLocaleDateString('en-CA');
-let me = get('me'), boot = get('boot', {siswa:[],kelas:[]}), cam, busy, last = {}, data = [];
-
-async function api(action, p={}) {
-  const r = await (await fetch(API, {method:'POST', body:JSON.stringify({action, token:me?.token, ...p})})).json();
-  if (!r.ok) {
-    if (r.error === 'LOGIN') { logout(); throw new Error('Sesi habis, login ulang'); }
-    throw new Error(r.error);
-  }
-  return r.data;
-}
-const run = fn => fn().catch(e => alert(e.message));
-function status() { $('net').textContent = (navigator.onLine?'Online':'Offline')+', antrean '+get('q',[]).length; }
-const opt = a => a.map(v => `<option>${esc(v)}</option>`).join('');
-const table = (h,r) => `<div class="scroll"><table><tr>${h.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${r.map(a=>`<tr>${a.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></div>`;
-function logout() { stop(); me = null; localStorage.removeItem('me'); login(); }
-
-function login() {
-  $('nav').hidden = true; $('title').hidden = true; document.body.classList.remove('in');
-  $('app').innerHTML = '<div class="f login"><div class="logo">🎓</div><h2>Absensi Siswa</h2><p>Silakan masuk dengan akun guru</p><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button id="go">Masuk</button></div>';
-  $('go').onclick = () => run(async () => {
-    me = await api('login', {username:$('u').value, password:$('p').value});
-    set('me', me); start();
-  });
-}
-async function start() {
-  const menu = {scan:'Scan', home:'Dashboard', manual:'Input manual', rekap:'Laporan', kartu:'Kartu', admin:'Data', akun:'Akun', acara:'Acara guru'};
-  if (me.role !== 'Admin') delete menu.admin;
-  if (me.role === 'Mapel') delete menu.manual;
-  $('nav').hidden = false; document.body.classList.add('in');
-  $('nav').innerHTML = Object.entries(menu).map(([k,v]) => `<button data-p="${k}" onclick="go('${k}')"><span>${ICON[k]}</span>${v}</button>`).join('');
-  await refresh(); go('scan'); sync();
-}
-async function refresh() {
-  try { boot = await api('boot'); set('boot', boot); } catch (e) { console.warn(e); }
-  if (boot.sekolah) $('judul').textContent = boot.sekolah;
-}
-async function stop() { if (cam?.isScanning) await cam.stop(); }
-async function go(page) { await stop(); if (!me) return;
-  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === page));
-  $('title').textContent = TITLE[page]; $('title').hidden = false; pages[page](); }
-const ICON = {scan:'📷',home:'📊',manual:'📝',rekap:'📁',kartu:'🪪',admin:'🗂️',akun:'👤', acara:'🎤'};
-const TITLE = {scan:'Scan kehadiran',home:'Kehadiran hari ini',manual:'Input manual',rekap:'Laporan',kartu:'Kartu pelajar',admin:'Data sekolah',akun:'Akun saya', acara:'Absensi guru per acara'};
-
-const pages = {
-  acara: pageAcara,
-  scan() {
-    onScan = hadir;
-    $('app').innerHTML = `<select id="mode"><option value="masuk">Masuk</option><option value="pulang">Pulang</option></select>
-      <select id="cams"></select><button id="on">Nyalakan kamera</button><div id="reader"></div>
-      <div id="hasil">Arahkan kartu ke kamera</div>
-      <input id="nis" placeholder="Atau ketik / tembak NIS lalu Enter">`;
-    $('nis').onkeydown = e => { if (e.key === 'Enter') { hadir(e.target.value.trim()); e.target.value=''; } };
-    $('on').onclick = () => kamera();
-    $('cams').onchange = () => kamera($('cams').value);
-  },
-  async home() {
-    $('app').innerHTML = 'Memuat...';
-    run(async () => {
-      const a = await api('rekap', {dari:today(), sampai:today()});
-      const warna = {Hadir:'#1d7a46',Terlambat:'#b7791f',Sakit:'#2b6cb0',Izin:'#6b46a8',Alpa:'#a63a32'};
-      $('app').innerHTML = '<div class="stats">' + `<div class="stat" style="background:#0b4a3f">Total siswa<b>${boot.siswa.length}</b></div>`
-        + Object.entries(warna).map(([n,w]) => `<div class="stat" style="background:${w}">${n}<b>${a.filter(x=>x.Status===n).length}</b></div>`).join('') + '</div>'
-        + table(['Nama','Kelas','Masuk','Pulang','Status'], a.map(x => [x.Nama,x.Kelas,x.Masuk,x.Pulang,x.Status]));
-    });
-  },
-  manual() {
-    $('app').innerHTML = `<div class="f"><select id="s">${boot.siswa.map(s=>`<option value="${esc(s.NIS)}">${esc(s.Kelas+' - '+s.Nama)}</option>`).join('')}</select>
-      <input id="t" type="date" value="${today()}"><select id="st">${opt(['Sakit','Izin','Alpa'])}</select>
-      <input id="c" placeholder="Catatan"><input id="ft" type="file" accept="image/*"><button id="go">Simpan status</button></div>`;
-    $('go').onclick = () => run(async () => alert(await api('manual', {nis:$('s').value, tanggal:$('t').value, status:$('st').value, catatan:$('c').value, foto:await foto($('ft'))})));
-  },
-  rekap() {
-    $('app').innerHTML = `<select id="per"><option value="d">Harian</option><option value="m">Bulanan</option><option value="s">Semester</option></select>
-      <input id="t" type="date" value="${today()}"><select id="k"><option value="">Semua kelas</option>${opt(boot.kelas)}</select>
-      <button id="go">Tampilkan</button><button id="xl">Excel</button><button id="pdf">PDF</button><div id="out"></div>`;
-    let head = [], rows = [], nama = '';
-    $('go').onclick = () => run(async () => {
-      const t = $('t').value, per = $('per').value, y = t.slice(0,4), ganjil = +t.slice(5,7) > 6;
-      const [dari,sampai] = per==='d' ? [t,t] : per==='m' ? [t.slice(0,7)+'-01', t.slice(0,7)+'-31']
-        : ganjil ? [y+'-07-01', y+'-12-31'] : [y+'-01-01', y+'-06-30'];
-      const a = await api('rekap', {dari, sampai, kelas:$('k').value});
-      nama = 'Absensi_'+dari+'_'+sampai;
-      if (per === 'd') {
-        head = ['NIS','Nama','Kelas','Masuk','Pulang','Status','Catatan'];
-        rows = a.map(x => head.map(h => x[h]));
-      } else {
-        const st = ['Hadir','Terlambat','Sakit','Izin','Alpa'], g = {};
-        a.forEach(x => (g[x.NIS] ||= [x.NIS,x.Nama,x.Kelas,0,0,0,0,0])[3+st.indexOf(x.Status)]++);
-        head = ['NIS','Nama','Kelas',...st]; rows = Object.values(g);
-      }
-      $('out').innerHTML = table(head, rows);
-    });
-    $('xl').onclick = () => { if (!rows.length) return alert('Tampilkan data dulu'); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head,...rows]), 'Rekap'); XLSX.writeFile(wb, nama+'.xlsx'); };
-    $('pdf').onclick = () => { if (!rows.length) return alert('Tampilkan data dulu'); const d = new jspdf.jsPDF(); d.text(nama.replaceAll('_',' '),14,14); d.autoTable({head:[head], body:rows, startY:20}); d.save(nama+'.pdf'); };
-  },
-  kartu() {
-    $('app').innerHTML = `<div class="no"><select id="k">${opt(boot.kelas)}</select><button onclick="print()">Cetak</button></div><div id="out"></div>`;
-    const draw = () => {
-      $('out').innerHTML = '';
-      boot.siswa.filter(s => s.Kelas === $('k').value).forEach(s => {
-        const d = document.createElement('div'); d.className = 'kartu';
-        d.innerHTML = `<b>${esc(boot.sekolah)}</b><div></div>${esc(s.Nama)}<br>${esc(s.NIS)} (${esc(s.Kelas)})`;
-        $('out').append(d); new QRCode(d.querySelector('div'), {text:s.NIS, width:140, height:140});
-      });
-    };
-    $('k').onchange = draw; draw();
-  },
-  admin() {
-    $('app').innerHTML = `<select id="tb">${opt(['Siswa','Kelas','Jadwal','Users','Setting','Guru','Acara'])}</select><div id="form" class="f"></div><div id="out"></div>`;
-    const load = () => run(async () => {
-      const tabel = $('tb').value, r = await api('list', {tabel});
-      const head = r.head.filter(h => h!=='Hash' && h!=='Salt'); if (tabel==='Users') head.push('Password');
-      data = r.rows;
-      $('form').innerHTML = head.map(h => h==='Role' ? `<select data-k="Role">${opt(['Admin','Wali','Mapel'])}</select>`
-        : tabel==='Acara' && ['Tanggal','Jam','Batas'].includes(h) ? `<label>${h==='Batas'?'Batas terlambat':h==='Jam'?'Jam mulai':h}<input data-k="${h}" type="${h==='Tanggal'?'date':'time'}"></label>`
-        : `<input data-k="${h}" placeholder="${h==='Peserta'?'Peserta: ID guru dipisah koma (kosong = semua)':h}">`).join('') + (['Siswa','Guru'].includes(tabel)?'Foto: <input id="ft" type="file" accept="image/*">':'') + '<button id="ok">Simpan</button><button id="del">Hapus</button>';
-      const fields = () => [...document.querySelectorAll('[data-k]')];
-      $('out').innerHTML = '<p>Klik baris untuk mengubah.</p>' + table(head.filter(h=>h!=='Password'), data.map(x => head.filter(h=>h!=='Password').map(h=>x[h])));
-      [...$('out').querySelectorAll('tr')].slice(1).forEach((tr,i) => tr.onclick = () => { fields().forEach(f => f.value = data[i][f.dataset.k] || ''); scrollTo(0,0); });
-      $('ok').onclick = () => run(async () => {
-        const d = Object.fromEntries(fields().map(f => [f.dataset.k, f.value.trim()]));
-        if ($('ft')?.files[0]) d.Foto = await foto($('ft'));
-        await api('save', {tabel, data:d}); await refresh(); load();
-      });
-      $('del').onclick = () => run(async () => {
-        const key = fields()[0].value;
-        if (key && confirm('Hapus '+key+'?')) { await api('hapus', {tabel, key}); await refresh(); load(); }
-      });
-    });
-    $('tb').onchange = load; load();
-  },
-  akun() {
-    $('app').innerHTML = `<p>${esc(me.nama)} (${esc(me.role)})</p><input id="p" type="password" placeholder="Password baru"><button id="go">Ganti password</button><button onclick="logout()">Keluar</button>`;
-    $('go').onclick = () => run(async () => { alert(await api('password', {baru:$('p').value})); logout(); });
-  }
-};
-
-let onScan;
-async function pageAcara() {
-  let d = get('acara', {acara:[],guru:[],absen:[]});
-  const muat = async () => { try { d = await api('acara'); set('acara', d); } catch (e) { console.warn(e); } };
-  $('app').innerHTML = 'Memuat...';
-  await muat();
-  $('app').innerHTML = `<div class="f"><select id="ac">${d.acara.map(a=>`<option value="${esc(a.ID)}">${esc(a.Tanggal+' - '+a.Nama)}</option>`).join('')}</select></div>
-    <select id="cams"></select><button id="on">Nyalakan kamera</button><div id="reader"></div><div id="hasil">Arahkan kartu guru ke kamera</div>
-    ${me.role==='Admin' ? `<select id="gr">${d.guru.map(g=>`<option value="${esc(g.ID)}">${esc(g.Nama)}</option>`).join('')}</select><select id="st">${opt(['Sakit','Izin','Alpa'])}</select><input id="ct" placeholder="Catatan"><button id="simpan">Simpan status</button><br>` : ''}
-    <button id="lap">Tampilkan rekap</button><button id="xl">Excel</button><button id="pdf">PDF</button><button id="kartu">Cetak kartu guru</button><div id="out"></div>`;
-  const acara = () => d.acara.find(a => a.ID === $('ac').value);
-  const head = ['ID','Nama','Jabatan','Waktu','Status','Catatan'];
-  const baris = () => {
-    const a = acara(); if (!a) return [];
-    const ikut = a.Peserta.split(',').map(x=>x.trim()).filter(String);
-    return d.guru.filter(g => !ikut.length || ikut.includes(g.ID)).map(g => {
-      const x = d.absen.find(y => y.AcaraID===a.ID && y.GuruID===g.ID) || {};
-      return [g.ID, g.Nama, g.Jabatan, x.Waktu||'', x.Status||'Belum absen', x.Catatan||''];
-    });
-  };
-  const tampil = () => run(async () => { await muat(); $('out').innerHTML = table(head, baris()); });
-  onScan = id => {
-    if (Date.now() - (last['g'+id]||0) < 4000) return;
-    last['g'+id] = Date.now();
-    const g = d.guru.find(x => x.ID === id), a = acara();
-    if (!a || !g) return $('hasil').textContent = a ? 'Kartu guru tidak terdaftar: '+id : 'Buat acara dulu di menu Data';
-    $('hasil').innerHTML = (g.Foto ? `<img src="${esc(g.Foto)}" alt="Foto guru">` : '') + `<b>${esc(g.Nama)}</b><br>${esc(a.Nama)}<div id="srv">Menunggu dikirim ke server</div>`;
-    set('q', [...get('q',[]), {acara:a.ID, guru:id, ts:new Date().toISOString()}]);
-    sync();
-  };
-  $('on').onclick = () => kamera();
-  $('cams').onchange = () => kamera($('cams').value);
-  $('lap').onclick = tampil;
-  if ($('simpan')) $('simpan').onclick = () => run(async () => {
-    alert(await api('statusGuru', {acara:$('ac').value, guru:$('gr').value, status:$('st').value, catatan:$('ct').value}));
-    tampil();
-  });
-  const nama = () => 'Absensi_Guru_'+(acara()?.Nama||'')+'_'+(acara()?.Tanggal||'');
-  $('xl').onclick = () => run(async () => { await muat(); const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head,...baris()]), 'Rekap'); XLSX.writeFile(wb, nama()+'.xlsx'); });
-  $('pdf').onclick = () => run(async () => { await muat(); const p = new jspdf.jsPDF(); p.text(nama().replaceAll('_',' '),14,14); p.autoTable({head:[head], body:baris(), startY:20}); p.save(nama()+'.pdf'); });
-  $('kartu').onclick = () => {
-    $('out').innerHTML = '<button class="no" onclick="print()">Cetak</button><br>';
-    d.guru.forEach(g => {
-      const k = document.createElement('div'); k.className = 'kartu';
-      k.innerHTML = `<b>${esc(boot.sekolah)}</b><div></div>${esc(g.Nama)}<br>${esc(g.ID)}`;
-      $('out').append(k); new QRCode(k.querySelector('div'), {text:g.ID, width:140, height:140});
-    });
-  };
-}
-
-// Kompres foto agar unggahan ringan
-async function foto(input) {
-  if (!input.files[0]) return '';
-  const img = await createImageBitmap(input.files[0]), c = document.createElement('canvas');
-  const k = Math.min(1, 800/Math.max(img.width, img.height));
-  c.width = img.width*k; c.height = img.height*k;
-  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-  return c.toDataURL('image/jpeg', .7);
-}
-
-async function kamera(id) {
-  try {
-    if (!isSecureContext) throw new Error('Halaman harus dibuka lewat https://');
-    await stop();
-    cam = new Html5Qrcode('reader');
-    if (!id) {
-      const list = await Html5Qrcode.getCameras();   // memunculkan izin kamera
-      if (!list.length) throw new Error('Kamera tidak ditemukan');
-      id = (list.find(c => /back|rear|belakang|environment/i.test(c.label)) || list[0]).id;
-      $('cams').innerHTML = list.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
-      $('cams').value = id;
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+  <title>Absensi Siswa</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-light: #14b8a6;
+      --primary-dark: #115e59;
+      --primary-soft: #ccfbf1;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --danger: #e11d48;
+      --success: #059669;
+      --radius: 20px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
     }
-    await cam.start(id, {fps:10, qrbox:(w,h) => { const s = Math.floor(Math.min(w,h)*.7); return {width:s, height:s}; }},
-      text => onScan(text.trim()));
-  } catch (e) {
-    alert('Kamera gagal: '+(e.message||e)+'\nIzinkan kamera di pengaturan situs, tutup aplikasi lain yang memakai kamera, dan buka di Chrome/Safari (bukan dari dalam WhatsApp).');
-  }
-}
 
-function hadir(nis) {
-  if (!nis || Date.now() - (last[nis]||0) < 4000) return;
-  last[nis] = Date.now();
-  const s = boot.siswa.find(x => x.NIS === nis), box = $('hasil');
-  if (!s) return box.textContent = 'Kartu tidak terdaftar: '+nis;
-  const now = new Date(), mode = $('mode').value, key = [today(),nis,mode].join();
-  const done = get('done',[]).filter(k => k.startsWith(today()));
-  const jam = now.toTimeString().slice(0,5);
-  const st = done.includes(key) ? 'Sudah di-scan' : mode === 'pulang' ? 'Pulang' : jam > boot.jamMasuk ? 'Terlambat' : 'Hadir';
-  box.style.background = st==='Hadir'||st==='Pulang' ? '#c8f0d0' : '#ffe0a3';
-  box.innerHTML = (s.Foto ? `<img src="${esc(s.Foto)}" alt="Foto siswa">` : '') + `<b>${esc(s.Nama)}</b><br>${esc(s.Kelas)}, ${jam}<br>${st}<div id="srv"></div>`;
-  navigator.vibrate?.(100);
-  if (done.includes(key)) return;
-  set('done', [...done, key]);
-  set('q', [...get('q',[]), {nis, mode, ts:now.toISOString()}]);
-  sync();
-}
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-async function sync() {
-  status();
-  if (busy || !me || !navigator.onLine || !get('q',[]).length) return;
-  busy = true;
-  try {
-    const items = get('q',[]).slice(0,20), res = await api('scan', {items});
-    set('q', get('q',[]).slice(items.length));
-    const info = res.map(r => r.nis+': '+r.msg).join(', ');
-    if ($('srv')) $('srv').textContent = 'Server: '+info;
-    busy = false; status(); sync();
-  } catch (e) { busy = false; console.warn(e); }
-}
-addEventListener('online', sync); addEventListener('offline', status);
-setInterval(sync, 30000);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
-status(); me ? start() : login();
-</script></body></html>
+    body {
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      background-image: radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.08) 0px, transparent 50%),
+                        radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.06) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: rgba(15, 118, 110, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #fff;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      box-shadow: 0 4px 20px rgba(15, 118, 110, 0.18);
+    }
+    #judul {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    #net {
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid
