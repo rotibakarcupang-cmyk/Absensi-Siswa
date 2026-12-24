@@ -32,6 +32,7 @@
       --success-soft: #d1fae5;
       --radius: 18px;
       --shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.1);
+      --side-w: 224px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -53,13 +54,14 @@
     }
 
     header {
-      position: sticky; top: 0; z-index: 30;
+      position: sticky; top: 0; z-index: 35;
       background: var(--primary); color: #fff;
       padding: 12px 18px;
       display: flex; justify-content: space-between;
       gap: 10px; align-items: center;
       box-shadow: 0 2px 12px rgba(15, 118, 110, 0.25);
     }
+    .head-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .brand { display: flex; flex-direction: column; min-width: 0; }
     #judul { font-size: 1.05rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #subjudul { font-size: 0.72rem; opacity: 0.88; }
@@ -78,8 +80,84 @@
       font-weight: 700; cursor: pointer;
       display: inline-flex; align-items: center; gap: 4px;
     }
+    #btnMenuMobile { display: none; }
 
-    .container { max-width: 1040px; margin: 0 auto; padding: 16px 14px 92px; }
+    /* SIDEBAR KIRI */
+    .app-shell {
+      display: flex;
+      min-height: calc(100vh - 58px);
+    }
+    .sidebar {
+      width: var(--side-w);
+      flex-shrink: 0;
+      background: #ffffff;
+      border-right: 1px solid var(--line);
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: sticky;
+      top: 58px;
+      height: calc(100vh - 58px);
+      overflow-y: auto;
+      z-index: 30;
+    }
+    .sidebar .side-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      padding: 6px 12px 4px;
+    }
+    .sidebar button {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      transition: color .15s, background .15s;
+    }
+    .sidebar button svg.ic { width: 19px; height: 19px; stroke-width: 2.1; }
+    .sidebar button:hover { background: #f1f5f9; color: var(--text); }
+    .sidebar button.active { color: var(--primary-dark); background: var(--primary-soft); }
+
+    #sideBackdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 29; display: none;
+    }
+    #sideBackdrop.open { display: block; }
+
+    .container {
+      flex: 1;
+      min-width: 0;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    @media (max-width: 768px) {
+      #btnMenuMobile { display: inline-flex; }
+      .sidebar {
+        position: fixed;
+        top: 0; left: 0; bottom: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        transition: transform .2s ease;
+        box-shadow: 4px 0 24px rgba(15, 23, 42, 0.16);
+        z-index: 40;
+      }
+      .sidebar.open { transform: translateX(0); }
+    }
 
     #loginView { max-width: 400px; margin: 10vh auto 0; padding: 0 16px; }
     .login-card {
@@ -144,23 +222,6 @@
     .btn-sm { padding: 7px 10px; font-size: 0.76rem; border-radius: 9px; }
     .btn-block { width: 100%; }
 
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
-      background: #ffffff; border-top: 1px solid var(--line);
-      display: flex; justify-content: space-around;
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.04);
-    }
-    .nav button {
-      flex: 1; max-width: 120px; border: 0; background: transparent;
-      color: var(--muted); font-family: inherit; font-size: 0.7rem;
-      font-weight: 700; padding: 6px 2px; border-radius: 12px;
-      cursor: pointer; display: flex; flex-direction: column;
-      align-items: center; gap: 3px; transition: color .15s, background .15s;
-    }
-    .nav button svg.ic { width: 20px; height: 20px; stroke-width: 2.1; }
-    .nav button.active { color: var(--primary); background: var(--primary-soft); }
-
     .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .pill {
       padding: 7px 13px; border-radius: 999px;
@@ -196,8 +257,8 @@
     th { background: #f8fafc; color: var(--muted); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
 
-    /* DESAIN ID CARD LENGKAP & MODERN */
-    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
+    /* DESAIN ID CARD LENGKAP & FOTO LEBIH BESAR */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 10px; }
     .id-card {
       border: 1px solid #cbd5e1;
       border-radius: 16px;
@@ -212,7 +273,7 @@
     .id-card-head {
       background: linear-gradient(135deg, var(--primary-dark), var(--primary-light));
       color: #fff;
-      padding: 12px 10px 26px;
+      padding: 12px 10px 44px;
       text-align: center;
       position: relative;
     }
@@ -220,7 +281,7 @@
       background: linear-gradient(135deg, #1e293b, #334155);
     }
     .id-card-head .school {
-      font-size: 0.7rem;
+      font-size: 0.72rem;
       font-weight: 800;
       letter-spacing: 0.4px;
       text-transform: uppercase;
@@ -246,26 +307,26 @@
       align-items: center;
     }
     .id-avatar {
-      width: 58px;
-      height: 58px;
+      width: 86px;
+      height: 86px;
       border-radius: 50%;
-      margin: -29px auto 8px;
-      border: 3px solid #fff;
+      margin: -43px auto 8px;
+      border: 4px solid #fff;
       background: var(--primary-soft);
       color: var(--primary-dark);
       font-weight: 800;
-      font-size: 1.15rem;
+      font-size: 1.5rem;
       display: grid;
       place-items: center;
       overflow: hidden;
-      box-shadow: 0 3px 8px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
       position: relative;
       z-index: 2;
     }
     .id-card.guru .id-avatar { background: #e2e8f0; color: #1e293b; }
     .id-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .id-card .name {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: var(--text);
       line-height: 1.25;
@@ -327,7 +388,7 @@
     .popup-card.err { border-top-color: var(--danger); }
     .popup-card.pulang { border-top-color: #2563eb; }
     .popup-foto {
-      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+      width: 84px; height: 84px; border-radius: 50%; object-fit: cover;
       border: 3px solid var(--line); margin: 0 auto 8px; display: none;
     }
     .popup-ico {
@@ -356,8 +417,9 @@
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;
     }
     @media print {
-      header, .nav, .no-print { display: none !important; }
+      header, .sidebar, #sideBackdrop, .no-print { display: none !important; }
       body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .app-shell { display: block; }
       .container { padding: 0; max-width: none; }
       .card { box-shadow: none; border: 0; padding: 0; }
       .cards-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; }
@@ -368,11 +430,17 @@
 <body>
 
 <div id="toast"></div>
+<div id="sideBackdrop" onclick="toggleSidebar(false)"></div>
 
 <header id="appHeader" class="hidden">
-  <div class="brand">
-    <div id="judul">Absensi Siswa</div>
-    <div id="subjudul">Memuat...</div>
+  <div class="head-left">
+    <button class="btn-icon" id="btnMenuMobile" onclick="toggleSidebar(true)" title="Menu">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="brand">
+      <div id="judul">Absensi Siswa</div>
+      <div id="subjudul">Memuat...</div>
+    </div>
   </div>
   <div class="head-right">
     <div id="net"><span class="dot" id="netDot"></span><span id="netTxt">Online</span></div>
@@ -403,200 +471,210 @@
   </div>
 </div>
 
-<main id="appView" class="container hidden">
+<div id="appView" class="app-shell hidden">
 
-  <div id="queueBar" class="queue-bar hidden no-print">
-    <span id="queueTxt">0 data offline menunggu sinkronisasi</span>
-    <button class="btn btn-accent btn-sm" onclick="syncQueue()">Sinkronkan</button>
-  </div>
+  <!-- MENU SAMPING KIRI -->
+  <aside id="sidebar" class="sidebar no-print">
+    <div class="side-label">Menu Utama</div>
+    <button class="active" data-tab="scan" onclick="goTab('scan')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
+      <span>Scan QR</span>
+    </button>
+    <button data-tab="manual" id="navManual" onclick="goTab('manual')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      <span>Input Manual</span>
+    </button>
+    <button data-tab="rekap" onclick="goTab('rekap')">
+      <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Rekap Absensi</span>
+    </button>
+    <button data-tab="kartu" onclick="goTab('kartu')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
+      <span>ID Card QR</span>
+    </button>
+    <div class="side-label admin-only" style="margin-top:8px">Khusus Admin</div>
+    <button data-tab="acara" id="navAcara" class="admin-only" onclick="goTab('acara')">
+      <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      <span>Acara Guru</span>
+    </button>
+    <button data-tab="admin" id="navAdmin" class="admin-only" onclick="goTab('admin')">
+      <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Manajemen Data</span>
+    </button>
+  </aside>
 
-  <!-- SCAN -->
-  <section id="tab-scan" class="tab">
-    <div class="grid-3" style="margin-bottom:12px">
-      <div class="stat s-hadir"><small>Hadir Sesi Ini</small><b id="stHadir">0</b></div>
-      <div class="stat s-telat"><small>Terlambat</small><b id="stTelat">0</b></div>
-      <div class="stat s-pulang"><small>Pulang</small><b id="stPulang">0</b></div>
+  <main class="container">
+
+    <div id="queueBar" class="queue-bar hidden no-print">
+      <span id="queueTxt">0 data offline menunggu sinkronisasi</span>
+      <button class="btn btn-accent btn-sm" onclick="syncQueue()">Sinkronkan</button>
     </div>
 
-    <div class="card">
-      <div class="card-title">
-        <span>Pemindai QR <small style="color:var(--muted);font-weight:600">(<span id="stSiswa">0</span> siswa • <span id="stJam">07:00</span>)</small></span>
-        <div class="row-actions">
-          <button class="btn btn-primary btn-sm" id="btnStart" onclick="startCam()">Mulai Kamera</button>
-          <button class="btn btn-danger btn-sm hidden" id="btnStop" onclick="stopCam()">Stop</button>
+    <!-- SCAN -->
+    <section id="tab-scan" class="tab">
+      <div class="grid-3" style="margin-bottom:12px">
+        <div class="stat s-hadir"><small>Hadir Sesi Ini</small><b id="stHadir">0</b></div>
+        <div class="stat s-telat"><small>Terlambat</small><b id="stTelat">0</b></div>
+        <div class="stat s-pulang"><small>Pulang</small><b id="stPulang">0</b></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Pemindai QR <small style="color:var(--muted);font-weight:600">(<span id="stSiswa">0</span> siswa • <span id="stJam">07:00</span>)</small></span>
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm" id="btnStart" onclick="startCam()">Mulai Kamera</button>
+            <button class="btn btn-danger btn-sm hidden" id="btnStop" onclick="stopCam()">Stop</button>
+          </div>
+        </div>
+
+        <div class="mode-pills">
+          <button class="pill active" data-mode="masuk" onclick="setMode('masuk')">Siswa Masuk</button>
+          <button class="pill" data-mode="pulang" onclick="setMode('pulang')">Siswa Pulang</button>
+          <button class="pill admin-only" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
+        </div>
+
+        <div id="acaraPickerWrap" class="hidden" style="margin-bottom:10px">
+          <label>Pilih Acara Guru</label>
+          <select id="scanAcara"></select>
+        </div>
+
+        <div id="reader"></div>
+
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <input id="manualCode" placeholder="Atau ketik NIS lalu Enter..." onkeydown="if(event.key==='Enter')submitCode(this.value)">
+          <button class="btn btn-soft" onclick="submitCode(manualCode.value)">Kirim</button>
+        </div>
+
+        <div class="scan-log-head">
+          <span>Rekaman Scan Sesi Ini</span>
+          <button class="btn btn-ghost btn-sm" onclick="resetScanSession()">Bersihkan Log</button>
+        </div>
+        <div class="scan-log" id="scanLog"></div>
+      </div>
+    </section>
+
+    <!-- MANUAL -->
+    <section id="tab-manual" class="tab hidden">
+      <div class="card">
+        <h3 class="card-title">Input Sakit / Izin / Alpa Siswa</h3>
+        <div class="grid-2">
+          <div><label>Siswa</label><select id="mNis"></select></div>
+          <div><label>Tanggal</label><input id="mTgl" type="date"></div>
+          <div>
+            <label>Status</label>
+            <select id="mStatus">
+              <option value="Sakit">Sakit</option>
+              <option value="Izin">Izin</option>
+              <option value="Alpa">Alpa</option>
+            </select>
+          </div>
+          <div><label>Foto Surat (Opsional)</label><input id="mFoto" type="file" accept="image/*"></div>
+        </div>
+        <label>Catatan</label>
+        <textarea id="mCat" rows="2" placeholder="Contoh: Surat dokter terlampir"></textarea>
+        <button class="btn btn-primary" style="margin-top:12px" onclick="saveManual()">Simpan Status</button>
+      </div>
+    </section>
+
+    <!-- REKAP -->
+    <section id="tab-rekap" class="tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Rekap Kehadiran</span>
+          <div class="row-actions">
+            <select id="rTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
+              <option value="siswa">Siswa</option>
+              <option value="guru">Guru / Acara</option>
+            </select>
+            <button class="btn btn-soft btn-sm" onclick="exportExcel()">Excel</button>
+            <button class="btn btn-ghost btn-sm" onclick="exportPDF()">PDF</button>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:10px">
+          <div><label>Dari</label><input id="rDari" type="date"></div>
+          <div><label>Sampai</label><input id="rSampai" type="date"></div>
+          <div id="rKelasWrap"><label>Kelas</label><select id="rKelas"><option value="">Semua Kelas</option></select></div>
+          <div style="display:flex;align-items:flex-end">
+            <button class="btn btn-primary btn-block" onclick="loadRekap()">Tampilkan</button>
+          </div>
+        </div>
+        <input id="rSearch" placeholder="Cari nama, NIS, kelas, atau status..." oninput="renderRekapTable()" style="margin-bottom:10px">
+        <div class="table-wrap">
+          <table>
+            <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
+            <tbody id="rekapBody"><tr><td colspan="8" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr></tbody>
+          </table>
         </div>
       </div>
+    </section>
 
-      <div class="mode-pills">
-        <button class="pill active" data-mode="masuk" onclick="setMode('masuk')">Siswa Masuk</button>
-        <button class="pill" data-mode="pulang" onclick="setMode('pulang')">Siswa Pulang</button>
-        <button class="pill admin-only" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
-      </div>
-
-      <div id="acaraPickerWrap" class="hidden" style="margin-bottom:10px">
-        <label>Pilih Acara Guru</label>
-        <select id="scanAcara"></select>
-      </div>
-
-      <div id="reader"></div>
-
-      <div style="margin-top:12px;display:flex;gap:8px">
-        <input id="manualCode" placeholder="Atau ketik NIS lalu Enter..." onkeydown="if(event.key==='Enter')submitCode(this.value)">
-        <button class="btn btn-soft" onclick="submitCode(manualCode.value)">Kirim</button>
-      </div>
-
-      <div class="scan-log-head">
-        <span>Rekaman Scan Sesi Ini</span>
-        <button class="btn btn-ghost btn-sm" onclick="resetScanSession()">Bersihkan Log</button>
-      </div>
-      <div class="scan-log" id="scanLog"></div>
-    </div>
-  </section>
-
-  <!-- MANUAL -->
-  <section id="tab-manual" class="tab hidden">
-    <div class="card">
-      <h3 class="card-title">Input Sakit / Izin / Alpa Siswa</h3>
-      <div class="grid-2">
-        <div><label>Siswa</label><select id="mNis"></select></div>
-        <div><label>Tanggal</label><input id="mTgl" type="date"></div>
-        <div>
-          <label>Status</label>
-          <select id="mStatus">
-            <option value="Sakit">Sakit</option>
-            <option value="Izin">Izin</option>
-            <option value="Alpa">Alpa</option>
-          </select>
+    <!-- ACARA GURU (ADMIN ONLY) -->
+    <section id="tab-acara" class="tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Kehadiran Guru & Acara</span>
+          <button class="btn btn-soft btn-sm" onclick="loadAcara()">Muat Ulang</button>
         </div>
-        <div><label>Foto Surat (Opsional)</label><input id="mFoto" type="file" accept="image/*"></div>
-      </div>
-      <label>Catatan</label>
-      <textarea id="mCat" rows="2" placeholder="Contoh: Surat dokter terlampir"></textarea>
-      <button class="btn btn-primary" style="margin-top:12px" onclick="saveManual()">Simpan Status</button>
-    </div>
-  </section>
-
-  <!-- REKAP -->
-  <section id="tab-rekap" class="tab hidden">
-    <div class="card">
-      <div class="card-title">
-        <span>Rekap Kehadiran</span>
-        <div class="row-actions">
-          <select id="rTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
-            <option value="siswa">Siswa</option>
-            <option value="guru">Guru / Acara</option>
-          </select>
-          <button class="btn btn-soft btn-sm" onclick="exportExcel()">Excel</button>
-          <button class="btn btn-ghost btn-sm" onclick="exportPDF()">PDF</button>
+        <label>Pilih Acara</label>
+        <select id="acFilter" onchange="renderAcara()"></select>
+        <div id="acInfo" style="margin:8px 0;font-size:0.8rem;color:var(--muted)"></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Waktu</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead>
+            <tbody id="acaraBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="grid-4" style="margin-bottom:10px">
-        <div><label>Dari</label><input id="rDari" type="date"></div>
-        <div><label>Sampai</label><input id="rSampai" type="date"></div>
-        <div id="rKelasWrap"><label>Kelas</label><select id="rKelas"><option value="">Semua Kelas</option></select></div>
-        <div style="display:flex;align-items:flex-end">
-          <button class="btn btn-primary btn-block" onclick="loadRekap()">Tampilkan</button>
+    </section>
+
+    <!-- KARTU -->
+    <section id="tab-kartu" class="tab hidden">
+      <div class="card">
+        <div class="card-title no-print">
+          <span>Cetak ID Card QR <small id="kCount" style="color:var(--muted);font-weight:600"></small></span>
+          <div class="row-actions">
+            <select id="kTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleKartuTipe()">
+              <option value="siswa">Siswa</option>
+              <option value="guru">Guru</option>
+            </select>
+            <select id="kKelas" style="width:auto;padding:7px 10px" onchange="resetKartu()">
+              <option value="">Semua Kelas</option>
+            </select>
+            <select id="kSort" style="width:auto;padding:7px 10px" onchange="resetKartu()" title="Urutkan berdasarkan">
+              <option value="nama">Urut: Nama</option>
+              <option value="kelas">Urut: Kelas / Jabatan</option>
+              <option value="id">Urut: No. ID / NIS</option>
+            </select>
+            <button class="btn btn-soft btn-sm" id="btnZip" onclick="exportAllPNG()">Export Semua PNG</button>
+            <button class="btn btn-primary btn-sm" onclick="printAllKartu()">Cetak / PDF</button>
+          </div>
+        </div>
+        <input id="kSearch" class="no-print" placeholder="Cari nama, kelas, atau NIS/ID kartu..." oninput="resetKartu()" style="margin-bottom:8px">
+        <div class="cards-grid" id="cardsGrid"></div>
+        <div id="kMoreWrap" class="no-print" style="text-align:center;margin-top:14px"></div>
+      </div>
+    </section>
+
+    <!-- ADMIN -->
+    <section id="tab-admin" class="tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Manajemen Data (Admin)</span>
+          <button class="btn btn-primary btn-sm" onclick="openCrudModal()">+ Tambah Data</button>
+        </div>
+        <div class="mode-pills" id="adminTabs"></div>
+        <input id="crudSearch" placeholder="Cari data di tabel ini..." oninput="renderCrudTable()" style="margin-bottom:10px">
+        <div class="table-wrap">
+          <table>
+            <thead id="crudHead"></thead>
+            <tbody id="crudBody"></tbody>
+          </table>
         </div>
       </div>
-      <input id="rSearch" placeholder="Cari nama, NIS, kelas, atau status..." oninput="renderRekapTable()" style="margin-bottom:10px">
-      <div class="table-wrap">
-        <table>
-          <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
-          <tbody id="rekapBody"><tr><td colspan="8" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- ACARA GURU (ADMIN ONLY) -->
-  <section id="tab-acara" class="tab hidden">
-    <div class="card">
-      <div class="card-title">
-        <span>Kehadiran Guru & Acara</span>
-        <button class="btn btn-soft btn-sm" onclick="loadAcara()">Muat Ulang</button>
-      </div>
-      <label>Pilih Acara</label>
-      <select id="acFilter" onchange="renderAcara()"></select>
-      <div id="acInfo" style="margin:8px 0;font-size:0.8rem;color:var(--muted)"></div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Waktu</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead>
-          <tbody id="acaraBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-  <!-- KARTU -->
-  <section id="tab-kartu" class="tab hidden">
-    <div class="card">
-      <div class="card-title no-print">
-        <span>Cetak ID Card QR <small id="kCount" style="color:var(--muted);font-weight:600"></small></span>
-        <div class="row-actions">
-          <select id="kTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleKartuTipe()">
-            <option value="siswa">Siswa</option>
-            <option value="guru">Guru</option>
-          </select>
-          <select id="kKelas" style="width:auto;padding:7px 10px" onchange="resetKartu()">
-            <option value="">Semua Kelas</option>
-          </select>
-          <button class="btn btn-soft btn-sm" id="btnZip" onclick="exportAllPNG()">Export Semua PNG</button>
-          <button class="btn btn-primary btn-sm" onclick="printAllKartu()">Cetak / PDF</button>
-        </div>
-      </div>
-      <input id="kSearch" class="no-print" placeholder="Cari nama atau NIS/ID kartu..." oninput="resetKartu()" style="margin-bottom:8px">
-      <div class="cards-grid" id="cardsGrid"></div>
-      <div id="kMoreWrap" class="no-print" style="text-align:center;margin-top:14px"></div>
-    </div>
-  </section>
-
-  <!-- ADMIN -->
-  <section id="tab-admin" class="tab hidden">
-    <div class="card">
-      <div class="card-title">
-        <span>Manajemen Data (Admin)</span>
-        <button class="btn btn-primary btn-sm" onclick="openCrudModal()">+ Tambah Data</button>
-      </div>
-      <div class="mode-pills" id="adminTabs"></div>
-      <input id="crudSearch" placeholder="Cari data di tabel ini..." oninput="renderCrudTable()" style="margin-bottom:10px">
-      <div class="table-wrap">
-        <table>
-          <thead id="crudHead"></thead>
-          <tbody id="crudBody"></tbody>
-        </table>
-      </div>
-    </div>
-  </section>
-
-</main>
-
-<!-- MODERN VECTOR SVG BOTTOM NAV -->
-<nav id="bottomNav" class="nav hidden no-print">
-  <button class="active" data-tab="scan" onclick="goTab('scan')">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><line x1="7" y1="12" x2="17" y2="12"/></svg>
-    <span>Scan</span>
-  </button>
-  <button data-tab="manual" id="navManual" onclick="goTab('manual')">
-    <svg class="ic" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-    <span>Manual</span>
-  </button>
-  <button data-tab="rekap" onclick="goTab('rekap')">
-    <svg class="ic" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-    <span>Rekap</span>
-  </button>
-  <button data-tab="acara" id="navAcara" class="admin-only" onclick="goTab('acara')">
-    <svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-    <span>Acara</span>
-  </button>
-  <button data-tab="kartu" onclick="goTab('kartu')">
-    <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
-    <span>Kartu</span>
-  </button>
-  <button data-tab="admin" id="navAdmin" class="admin-only" onclick="goTab('admin')">
-    <svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-    <span>Admin</span>
-  </button>
-</nav>
+  </main>
+</div>
 
 <div id="scanPopup" onclick="this.classList.remove('open')">
   <div class="popup-card" id="popupCard">
@@ -661,6 +739,11 @@ const $ = id => document.getElementById(id);
 const isAdminUser = () => state.user && state.user.role === 'Admin';
 const today = () => new Date().toISOString().slice(0, 10);
 const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
+
+function toggleSidebar(open) {
+  $('sidebar').classList.toggle('open', open);
+  $('sideBackdrop').classList.toggle('open', open);
+}
 
 async function requestWakeLock() {
   try { if ('wakeLock' in navigator) state.wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
@@ -759,12 +842,12 @@ async function doLogin() {
 
 function logout() {
   stopCam();
+  toggleSidebar(false);
   localStorage.removeItem('abs_token');
   localStorage.removeItem('abs_user');
   state.token = ''; state.user = null;
   $('appHeader').classList.add('hidden');
   $('appView').classList.add('hidden');
-  $('bottomNav').classList.add('hidden');
   $('loginView').classList.remove('hidden');
 }
 
@@ -772,7 +855,6 @@ async function enterApp() {
   $('loginView').classList.add('hidden');
   $('appHeader').classList.remove('hidden');
   $('appView').classList.remove('hidden');
-  $('bottomNav').classList.remove('hidden');
   $('subjudul').textContent = state.user.nama + ' • ' + state.user.role;
 
   const isAdmin = isAdminUser();
@@ -826,9 +908,10 @@ function goTab(id) {
   if ((id === 'admin' || id === 'acara') && !isAdminUser()) {
     return toast('Akses khusus Admin', true);
   }
+  toggleSidebar(false);
   document.querySelectorAll('.tab').forEach(t => t.classList.add('hidden'));
   $('tab-' + id).classList.remove('hidden');
-  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+  document.querySelectorAll('.sidebar button').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
   if (id !== 'scan') stopCam();
   if (id === 'admin') loadCrud(state.curTable);
   if (id === 'acara') loadAcara();
@@ -1187,7 +1270,7 @@ async function setStatusGuru(acara, guru, status) {
   } catch (e) { toast(e.message, true); }
 }
 
-/* ID CARD LENGKAP & RINGAN */
+/* ID CARD LENGKAP, FOTO BESAR, & SORTING */
 function toggleKartuTipe() {
   if (!isAdminUser()) $('kTipe').value = 'siswa';
   $('kKelas').classList.toggle('hidden', $('kTipe').value === 'guru');
@@ -1202,8 +1285,10 @@ function resetKartu() {
 function getFilteredKartuList() {
   const tipe = ($('kTipe').value === 'guru' && isAdminUser()) ? 'guru' : 'siswa';
   const q = ($('kSearch').value || '').toLowerCase().trim();
+  const sortBy = $('kSort').value || 'nama';
+  let list;
   if (tipe === 'guru') {
-    return (state.acaraData.guru || [])
+    list = (state.acaraData.guru || [])
       .filter(g => !q || `${g.ID} ${g.Nama} ${g.Jabatan||''}`.toLowerCase().includes(q))
       .map(g => ({
         tipe: 'guru',
@@ -1216,26 +1301,34 @@ function getFilteredKartuList() {
         foto: g.Foto || '',
         file: `ID_Guru_${g.ID}_${g.Nama}`
       }));
+  } else {
+    const k = $('kKelas').value;
+    list = (state.boot.siswa || [])
+      .filter(s => (!k || s.Kelas === k) && (!q || `${s.NIS} ${s.Nama} ${s.Kelas}`.toLowerCase().includes(q)))
+      .map(s => ({
+        tipe: 'siswa',
+        roleLabel: 'Kartu Pelajar',
+        code: String(s.NIS),
+        codeLabel: 'NIS',
+        name: s.Nama,
+        subLabel: 'Kelas',
+        subVal: s.Kelas || '-',
+        foto: s.Foto || '',
+        file: `ID_Siswa_${s.NIS}_${s.Nama}`
+      }));
   }
-  const k = $('kKelas').value;
-  return (state.boot.siswa || [])
-    .filter(s => (!k || s.Kelas === k) && (!q || `${s.NIS} ${s.Nama} ${s.Kelas}`.toLowerCase().includes(q)))
-    .map(s => ({
-      tipe: 'siswa',
-      roleLabel: 'Kartu Pelajar',
-      code: String(s.NIS),
-      codeLabel: 'NIS',
-      name: s.Nama,
-      subLabel: 'Kelas',
-      subVal: s.Kelas || '-',
-      foto: s.Foto || '',
-      file: `ID_Siswa_${s.NIS}_${s.Nama}`
-    }));
+
+  list.sort((a, b) => {
+    if (sortBy === 'id') return a.code.localeCompare(b.code, undefined, { numeric: true });
+    if (sortBy === 'kelas') return a.subVal.localeCompare(b.subVal, undefined, { numeric: true }) || a.name.localeCompare(b.name);
+    return a.name.localeCompare(b.name);
+  });
+  return list;
 }
 
 function drawIdCardToCanvas(canvas, qrCanvas, item) {
   const w = canvas.width = 320;
-  const h = canvas.height = 460;
+  const h = canvas.height = 480;
   const ctx = canvas.getContext('2d');
   const isGuru = item.tipe === 'guru';
 
@@ -1244,61 +1337,61 @@ function drawIdCardToCanvas(canvas, qrCanvas, item) {
 
   // Header
   ctx.fillStyle = isGuru ? '#1e293b' : '#0f766e';
-  ctx.fillRect(0, 0, w, 92);
+  ctx.fillRect(0, 0, w, 108);
 
   ctx.fillStyle = '#ffffff';
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText((state.boot.sekolah || 'SEKOLAH').toUpperCase().slice(0, 30), w / 2, 30);
+  ctx.fillText((state.boot.sekolah || 'SEKOLAH').toUpperCase().slice(0, 30), w / 2, 28);
 
   ctx.fillStyle = 'rgba(255,255,255,0.22)';
-  ctx.fillRect(w / 2 - 75, 42, 150, 22);
+  ctx.fillRect(w / 2 - 75, 38, 150, 20);
   ctx.fillStyle = '#ffffff';
-  ctx.font = 'bold 11px sans-serif';
-  ctx.fillText(item.roleLabel.toUpperCase(), w / 2, 57);
+  ctx.font = 'bold 10px sans-serif';
+  ctx.fillText(item.roleLabel.toUpperCase(), w / 2, 52);
 
-  // Avatar Circle
+  // Avatar Circle (diperbesar)
   ctx.beginPath();
-  ctx.arc(w / 2, 92, 34, 0, Math.PI * 2);
+  ctx.arc(w / 2, 108, 46, 0, Math.PI * 2);
   ctx.fillStyle = isGuru ? '#e2e8f0' : '#ccfbf1';
   ctx.fill();
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.strokeStyle = '#ffffff';
   ctx.stroke();
 
   ctx.fillStyle = isGuru ? '#1e293b' : '#115e59';
-  ctx.font = 'bold 20px sans-serif';
-  ctx.fillText(initials(item.name), w / 2, 99);
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(initials(item.name), w / 2, 117);
 
   // Nama
   ctx.fillStyle = '#0f172a';
   ctx.font = 'bold 18px sans-serif';
-  ctx.fillText(item.name.slice(0, 24), w / 2, 154);
+  ctx.fillText(item.name.slice(0, 24), w / 2, 180);
 
   // Info Box
   ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(24, 170, w - 48, 56);
+  ctx.fillRect(24, 196, w - 48, 56);
   ctx.strokeStyle = '#e2e8f0';
   ctx.lineWidth = 1.5;
-  ctx.strokeRect(24, 170, w - 48, 56);
+  ctx.strokeRect(24, 196, w - 48, 56);
 
   ctx.font = '13px sans-serif';
   ctx.textAlign = 'left';
   ctx.fillStyle = '#64748b';
-  ctx.fillText(item.codeLabel, 38, 193);
-  ctx.fillText(item.subLabel, 38, 214);
+  ctx.fillText(item.codeLabel, 38, 219);
+  ctx.fillText(item.subLabel, 38, 240);
 
   ctx.textAlign = 'right';
   ctx.font = 'bold 13px sans-serif';
   ctx.fillStyle = '#0f172a';
-  ctx.fillText(item.code, w - 38, 193);
-  ctx.fillText(item.subVal.slice(0, 18), w - 38, 214);
+  ctx.fillText(item.code, w - 38, 219);
+  ctx.fillText(item.subVal.slice(0, 18), w - 38, 240);
 
   // QR Box
   ctx.strokeStyle = '#cbd5e1';
-  ctx.strokeRect(w / 2 - 84, 242, 168, 168);
+  ctx.strokeRect(w / 2 - 84, 266, 168, 168);
   new QRious({ element: qrCanvas, value: item.code, size: 152, level: 'M' });
-  ctx.drawImage(qrCanvas, w / 2 - 76, 250, 152, 152);
+  ctx.drawImage(qrCanvas, w / 2 - 76, 274, 152, 152);
 
   // Footer
   ctx.fillStyle = '#f1f5f9';
