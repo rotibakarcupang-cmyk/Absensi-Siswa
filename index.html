@@ -45,16 +45,11 @@
     }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--primary);
-      color: #fff;
+      position: sticky; top: 0; z-index: 30;
+      background: var(--primary); color: #fff;
       padding: 12px 18px;
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      align-items: center;
+      display: flex; justify-content: space-between;
+      gap: 10px; align-items: center;
       box-shadow: 0 2px 12px rgba(15, 118, 110, 0.25);
     }
     .brand { display: flex; flex-direction: column; min-width: 0; }
@@ -62,74 +57,60 @@
     #subjudul { font-size: 0.72rem; opacity: 0.88; }
     .head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     #net {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.18);
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
+      font-size: 0.72rem; font-weight: 700; padding: 5px 9px;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.18);
+      display: inline-flex; align-items: center; gap: 5px;
     }
     .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
     .dot.off { background: #fb7185; }
     .btn-icon {
       border: 1px solid rgba(255, 255, 255, 0.3);
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff;
-      border-radius: 9px;
-      padding: 6px 9px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
+      background: rgba(255, 255, 255, 0.14); color: #fff;
+      border-radius: 9px; padding: 6px 9px; font-size: 0.76rem;
+      font-weight: 700; cursor: pointer;
     }
 
     .container { max-width: 1040px; margin: 0 auto; padding: 16px 14px 92px; }
 
     #loginView { max-width: 400px; margin: 10vh auto 0; padding: 0 16px; }
     .login-card {
-      background: var(--surface);
-      border-radius: 24px;
-      padding: 30px 24px;
-      box-shadow: var(--shadow);
+      background: var(--surface); border-radius: 24px;
+      padding: 30px 24px; box-shadow: var(--shadow);
       border: 1px solid var(--line);
     }
     .login-logo {
       width: 54px; height: 54px; border-radius: 16px;
       background: var(--primary); color: #fff;
       display: grid; place-items: center;
-      font-size: 1.4rem; font-weight: 800;
-      margin: 0 auto 14px;
+      font-size: 1.4rem; font-weight: 800; margin: 0 auto 14px;
     }
     .login-card h1 { margin: 0; font-size: 1.3rem; text-align: center; font-weight: 800; }
     .login-card p { margin: 6px 0 20px; text-align: center; color: var(--muted); font-size: 0.85rem; }
 
     .card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--line);
-      margin-bottom: 14px;
+      background: var(--surface); border-radius: var(--radius);
+      padding: 18px; box-shadow: var(--shadow);
+      border: 1px solid var(--line); margin-bottom: 14px;
     }
     .card-title {
-      margin: 0 0 12px;
-      font-size: 0.98rem;
-      font-weight: 800;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+      margin: 0 0 12px; font-size: 0.98rem; font-weight: 800;
+      display: flex; justify-content: space-between;
+      align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
     .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
-    @media (max-width: 720px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 720px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    }
 
-    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-    .stat small { color: var(--muted); font-weight: 600; font-size: 0.72rem; display: block; }
-    .stat b { font-size: 1.3rem; font-weight: 800; }
+    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: center; }
+    .stat small { color: var(--muted); font-weight: 600; font-size: 0.7rem; display: block; }
+    .stat b { font-size: 1.25rem; font-weight: 800; }
+    .stat.s-hadir b { color: var(--success); }
+    .stat.s-telat b { color: #b45309; }
+    .stat.s-pulang b { color: #1d4ed8; }
 
     label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
@@ -209,7 +190,7 @@
     .id-card .school { font-size: 0.68rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
     .id-card .name { font-size: 0.88rem; font-weight: 800; margin: 5px 0 2px; }
     .id-card .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
-    .id-card .qr-box { display: flex; justify-content: center; }
+    .id-card .qr-box { display: flex; justify-content: center; margin-bottom: 8px; }
 
     .modal-bg {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
@@ -220,6 +201,31 @@
       background: #fff; border-radius: 20px; width: 100%;
       max-width: 460px; max-height: 90vh; overflow: auto; padding: 20px;
     }
+
+    #scanPopup {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(15, 23, 42, 0.45);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    #scanPopup.open { display: flex; }
+    .popup-card {
+      background: #fff; border-radius: 24px; padding: 24px 20px;
+      width: 100%; max-width: 340px; text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+      border-top: 8px solid var(--success);
+    }
+    .popup-card.warn { border-top-color: var(--accent); }
+    .popup-card.err { border-top-color: var(--danger); }
+    .popup-card.pulang { border-top-color: #2563eb; }
+    .popup-foto {
+      width: 72px; height: 72px; border-radius: 50%; object-fit: cover;
+      border: 3px solid var(--line); margin: 0 auto 8px; display: none;
+    }
+    .popup-ico { font-size: 2.4rem; line-height: 1; margin-bottom: 8px; }
+    .popup-name { font-size: 1.15rem; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .popup-sub { font-size: 0.82rem; color: var(--muted); margin-bottom: 12px; }
+    .popup-status { display: inline-block; padding: 6px 16px; border-radius: 999px; font-size: 0.88rem; font-weight: 800; }
+
     #toast {
       position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
       z-index: 70; background: #0f172a; color: #fff;
@@ -252,6 +258,7 @@
   </div>
   <div class="head-right">
     <div id="net"><span class="dot" id="netDot"></span><span id="netTxt">Online</span></div>
+    <button class="btn-icon" id="btnSound" onclick="toggleSound()" title="Suara Beep">🔊</button>
     <button class="btn-icon" onclick="openPwdModal()" title="Ganti Password">🔑</button>
     <button class="btn-icon" onclick="logout()" title="Keluar">Keluar</button>
   </div>
@@ -280,14 +287,14 @@
   <!-- SCAN -->
   <section id="tab-scan" class="tab">
     <div class="grid-3" style="margin-bottom:12px">
-      <div class="stat"><small>Total Siswa</small><b id="stSiswa">0</b></div>
-      <div class="stat"><small>Jam Masuk</small><b id="stJam">07:00</b></div>
-      <div class="stat"><small>Antrean Offline</small><b id="stQueue">0</b></div>
+      <div class="stat s-hadir"><small>Hadir Sesi Ini</small><b id="stHadir">0</b></div>
+      <div class="stat s-telat"><small>Terlambat</small><b id="stTelat">0</b></div>
+      <div class="stat s-pulang"><small>Pulang</small><b id="stPulang">0</b></div>
     </div>
 
     <div class="card">
       <div class="card-title">
-        <span>Pemindai QR</span>
+        <span>Pemindai QR <small style="color:var(--muted);font-weight:600">(<span id="stSiswa">0</span> siswa • <span id="stJam">07:00</span>)</small></span>
         <div class="row-actions">
           <button class="btn btn-primary btn-sm" id="btnStart" onclick="startCam()">Mulai Kamera</button>
           <button class="btn btn-danger btn-sm hidden" id="btnStop" onclick="stopCam()">Stop</button>
@@ -343,8 +350,12 @@
   <section id="tab-rekap" class="tab hidden">
     <div class="card">
       <div class="card-title">
-        <span>Rekap Kehadiran Siswa</span>
+        <span>Rekap Kehadiran</span>
         <div class="row-actions">
+          <select id="rTipe" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
+            <option value="siswa">Siswa</option>
+            <option value="guru">Guru / Acara</option>
+          </select>
           <button class="btn btn-soft btn-sm" onclick="exportExcel()">Excel</button>
           <button class="btn btn-ghost btn-sm" onclick="exportPDF()">PDF</button>
         </div>
@@ -352,14 +363,15 @@
       <div class="grid-4" style="margin-bottom:10px">
         <div><label>Dari</label><input id="rDari" type="date"></div>
         <div><label>Sampai</label><input id="rSampai" type="date"></div>
-        <div><label>Kelas</label><select id="rKelas"><option value="">Semua Kelas</option></select></div>
+        <div id="rKelasWrap"><label>Kelas</label><select id="rKelas"><option value="">Semua Kelas</option></select></div>
         <div style="display:flex;align-items:flex-end">
           <button class="btn btn-primary btn-block" onclick="loadRekap()">Tampilkan</button>
         </div>
       </div>
+      <input id="rSearch" placeholder="Cari nama, NIS/ID, kelas, atau status..." oninput="renderRekapTable()" style="margin-bottom:10px">
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
+          <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
           <tbody id="rekapBody"><tr><td colspan="8" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr></tbody>
         </table>
       </div>
@@ -413,6 +425,7 @@
         <button class="btn btn-primary btn-sm" onclick="openCrudModal()">+ Tambah Data</button>
       </div>
       <div class="mode-pills" id="adminTabs"></div>
+      <input id="crudSearch" placeholder="Cari data di tabel ini..." oninput="renderCrudTable()" style="margin-bottom:10px">
       <div class="table-wrap">
         <table>
           <thead id="crudHead"></thead>
@@ -432,6 +445,16 @@
   <button data-tab="kartu" onclick="goTab('kartu')"><span class="ico">🪪</span><span>Kartu</span></button>
   <button data-tab="admin" id="navAdmin" onclick="goTab('admin')"><span class="ico">⚙️</span><span>Admin</span></button>
 </nav>
+
+<div id="scanPopup" onclick="this.classList.remove('open')">
+  <div class="popup-card" id="popupCard">
+    <img id="popupFoto" class="popup-foto" alt="Foto">
+    <div class="popup-ico" id="popupIco">✅</div>
+    <div class="popup-name" id="popupName">-</div>
+    <div class="popup-sub" id="popupSub">-</div>
+    <div class="popup-status badge b-hadir" id="popupStatus">Hadir</div>
+  </div>
+</div>
 
 <div class="modal-bg" id="crudModal">
   <div class="modal">
@@ -466,6 +489,8 @@ let state = {
   boot: JSON.parse(localStorage.getItem('abs_boot') || '{"siswa":[],"kelas":[],"jamMasuk":"07:00","sekolah":"Absensi Digital"}'),
   queue: JSON.parse(localStorage.getItem('abs_queue') || '[]'),
   mode: 'masuk',
+  soundOn: true,
+  stats: { hadir: 0, telat: 0, pulang: 0 },
   rekap: [],
   acaraData: { acara:[], absen:[], guru:[] },
   curTable: 'Siswa',
@@ -477,6 +502,28 @@ let state = {
 
 const $ = id => document.getElementById(id);
 const today = () => new Date().toISOString().slice(0, 10);
+
+function playBeep(type) {
+  if (!state.soundOn) return;
+  try {
+    const ctx = window._ac || (window._ac = new (window.AudioContext || window.webkitAudioContext)());
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'ok') { osc.frequency.value = 880; gain.gain.value = 0.12; }
+    else if (type === 'warn') { osc.frequency.value = 520; gain.gain.value = 0.14; }
+    else { osc.frequency.value = 240; gain.gain.value = 0.16; }
+    osc.start();
+    osc.stop(ctx.currentTime + (type === 'ok' ? 0.12 : 0.25));
+    if (navigator.vibrate) navigator.vibrate(type === 'ok' ? 80 : [100, 50, 100]);
+  } catch (e) {}
+}
+
+function toggleSound() {
+  state.soundOn = !state.soundOn;
+  $('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+  toast(state.soundOn ? 'Suara scan aktif' : 'Suara scan dimatikan');
+}
 
 function toast(msg, err) {
   const t = $('toast');
@@ -504,7 +551,6 @@ function updateNet() {
   const on = navigator.onLine;
   $('netDot').classList.toggle('off', !on);
   $('netTxt').textContent = on ? 'Online' : 'Offline';
-  $('stQueue').textContent = state.queue.length;
   $('queueBar').classList.toggle('hidden', state.queue.length === 0);
   $('queueTxt').textContent = state.queue.length + ' data offline menunggu sinkronisasi';
 }
@@ -638,10 +684,71 @@ function badgeClass(msg) {
   return 'b-alpa';
 }
 
-function addLog(code, msg) {
+function findIdentity(code, mode) {
+  const c = String(code || '').trim();
+  if (mode === 'guru') {
+    const g = (state.acaraData.guru || []).find(x => String(x.ID) === c);
+    return g
+      ? { title: g.Nama, sub: `ID: ${g.ID}${g.Jabatan ? ' • ' + g.Jabatan : ''}`, foto: g.Foto || '' }
+      : { title: c, sub: 'ID Guru', foto: '' };
+  }
+  const s = (state.boot.siswa || []).find(x => String(x.NIS) === c);
+  return s
+    ? { title: s.Nama, sub: `NIS: ${s.NIS} • ${s.Kelas}`, foto: s.Foto || '' }
+    : { title: c, sub: 'NIS Siswa', foto: '' };
+}
+
+function showScanPopup(info, msg) {
+  const m = String(msg).toLowerCase();
+  const card = $('popupCard');
+  const st = $('popupStatus');
+  const foto = $('popupFoto');
+  card.className = 'popup-card';
+  let ico = '✅';
+  if (m.includes('terlambat')) { card.classList.add('warn'); ico = '⏰'; }
+  else if (m.includes('pulang')) { card.classList.add('pulang'); ico = '👋'; }
+  else if (!m.includes('hadir') && !m.includes('terkirim')) { card.classList.add('err'); ico = '⚠️'; }
+
+  if (info.foto && String(info.foto).startsWith('http')) {
+    foto.src = info.foto; foto.style.display = 'block';
+    $('popupIco').style.display = 'none';
+  } else {
+    foto.style.display = 'none';
+    $('popupIco').style.display = 'block';
+    $('popupIco').textContent = ico;
+  }
+
+  $('popupName').textContent = info.title;
+  $('popupSub').textContent = info.sub;
+  st.textContent = msg;
+  st.className = 'popup-status badge ' + badgeClass(msg);
+
+  $('scanPopup').classList.add('open');
+  clearTimeout(window._pt);
+  window._pt = setTimeout(() => $('scanPopup').classList.remove('open'), 3000);
+}
+
+function updateStats(msg) {
+  const m = String(msg).toLowerCase();
+  if (m === 'hadir') state.stats.hadir++;
+  else if (m === 'terlambat') state.stats.telat++;
+  else if (m === 'pulang') state.stats.pulang++;
+  $('stHadir').textContent = state.stats.hadir;
+  $('stTelat').textContent = state.stats.telat;
+  $('stPulang').textContent = state.stats.pulang;
+}
+
+function addLog(code, msg, mode = state.mode) {
+  const info = findIdentity(code, mode);
   const d = document.createElement('div');
   d.className = 'log-item';
-  d.innerHTML = `<div><b>${code}</b><div style="font-size:0.72rem;color:var(--muted)">${new Date().toLocaleTimeString('id-ID')}</div></div><span class="badge ${badgeClass(msg)}">${msg}</span>`;
+  d.innerHTML = `
+    <div>
+      <div style="font-weight:800;font-size:0.86rem;color:var(--text)">${info.title}</div>
+      <div style="font-size:0.72rem;color:var(--muted)">${info.sub} • ${new Date().toLocaleTimeString('id-ID')}</div>
+    </div>
+    <span class="badge ${badgeClass(msg)}">${msg}</span>
+  `;
   $('scanLog').prepend(d);
 }
 
@@ -653,33 +760,43 @@ async function submitCode(raw) {
   if (state.lastScan[code] && now - state.lastScan[code] < 3000) return;
   state.lastScan[code] = now;
 
+  const curMode = state.mode;
   let item;
-  if (state.mode === 'guru') {
+  if (curMode === 'guru') {
     const acara = $('scanAcara').value;
     if (!acara) return toast('Pilih acara terlebih dahulu', true);
     item = { acara, guru: code, ts: new Date().toISOString() };
   } else {
-    item = { nis: code, mode: state.mode, ts: new Date().toISOString() };
+    item = { nis: code, mode: curMode, ts: new Date().toISOString() };
   }
+
+  const info = findIdentity(code, curMode);
 
   if (!navigator.onLine) {
     state.queue.push(item);
     localStorage.setItem('abs_queue', JSON.stringify(state.queue));
     updateNet();
-    addLog(code, 'Antrean Offline');
+    addLog(code, 'Antrean Offline', curMode);
+    showScanPopup(info, 'Antrean Offline');
+    playBeep('warn');
     return;
   }
 
   try {
     const res = await api({ action: 'scan', items: [item] });
     const out = res[0] || { nis: code, msg: 'Terkirim' };
-    addLog(out.nis, out.msg);
-    toast(out.nis + ': ' + out.msg, !['Hadir','Terlambat','Pulang'].includes(out.msg));
+    addLog(out.nis, out.msg, curMode);
+    showScanPopup(info, out.msg);
+    updateStats(out.msg);
+    const ok = ['Hadir','Pulang'].includes(out.msg);
+    playBeep(ok ? 'ok' : out.msg === 'Terlambat' ? 'warn' : 'err');
   } catch (e) {
     state.queue.push(item);
     localStorage.setItem('abs_queue', JSON.stringify(state.queue));
     updateNet();
-    addLog(code, 'Disimpan Offline');
+    addLog(code, 'Disimpan Offline', curMode);
+    showScanPopup(info, 'Disimpan Offline');
+    playBeep('warn');
   }
 }
 
@@ -723,42 +840,91 @@ async function saveManual() {
   } catch (e) { toast(e.message, true); }
 }
 
-async function loadRekap() {
-  try {
-    const rows = await api({
-      action: 'rekap',
-      dari: $('rDari').value,
-      sampai: $('rSampai').value,
-      kelas: $('rKelas').value
-    });
-    state.rekap = rows;
+function toggleRekapTipe() {
+  const isGuru = $('rTipe').value === 'guru';
+  $('rKelasWrap').classList.toggle('hidden', isGuru);
+  $('rekapHead').innerHTML = isGuru
+    ? '<tr><th>Tanggal</th><th>Acara</th><th>ID Guru</th><th>Nama Guru</th><th>Waktu</th><th>Status</th><th>Catatan</th></tr>'
+    : '<tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr>';
+  $('rekapBody').innerHTML = `<tr><td colspan="${isGuru?7:8}" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr>`;
+  state.rekap = [];
+}
+
+function renderRekapTable() {
+  const isGuru = $('rTipe').value === 'guru';
+  const q = ($('rSearch').value || '').toLowerCase().trim();
+  const rows = state.rekap.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
+  if (isGuru) {
+    $('rekapBody').innerHTML = rows.length
+      ? rows.map(r => `<tr><td>${r.Tanggal}</td><td>${r.Acara}</td><td>${r.ID_Guru}</td><td>${r.Nama}</td><td>${r.Waktu}</td><td><span class="badge ${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Catatan}</td></tr>`).join('')
+      : '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
+  } else {
     $('rekapBody').innerHTML = rows.length
       ? rows.map(a => `<tr><td>${a.Tanggal}</td><td>${a.NIS}</td><td>${a.Nama}</td><td>${a.Kelas}</td><td>${a.Masuk||'-'}</td><td>${a.Pulang||'-'}</td><td><span class="badge ${badgeClass(a.Status)}">${a.Status}</span></td><td>${a.Catatan||''}</td></tr>`).join('')
       : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
+  }
+}
+
+async function loadRekap() {
+  const dari = $('rDari').value, sampai = $('rSampai').value;
+  if ($('rTipe').value === 'guru') {
+    try {
+      const ac = await api({ action: 'acara' });
+      state.acaraData = ac;
+      const acaraMap = Object.fromEntries((ac.acara || []).map(a => [a.ID, a]));
+      state.rekap = (ac.absen || [])
+        .map(ab => {
+          const a = acaraMap[ab.AcaraID] || {};
+          return {
+            Tanggal: a.Tanggal || '',
+            Acara: a.Nama || ab.AcaraID,
+            ID_Guru: ab.GuruID,
+            Nama: ab.Nama,
+            Waktu: ab.Waktu || '-',
+            Status: ab.Status,
+            Catatan: ab.Catatan || ''
+          };
+        })
+        .filter(r => r.Tanggal >= dari && r.Tanggal <= sampai)
+        .sort((a, b) => a.Tanggal.localeCompare(b.Tanggal));
+      renderRekapTable();
+    } catch (e) { toast(e.message, true); }
+    return;
+  }
+
+  try {
+    state.rekap = await api({ action: 'rekap', dari, sampai, kelas: $('rKelas').value });
+    renderRekapTable();
   } catch (e) { toast(e.message, true); }
 }
 
 function exportExcel() {
   if (!state.rekap.length) return toast('Muat data rekap dulu', true);
   if (typeof XLSX === 'undefined') return toast('Library Excel belum siap', true);
+  const tipe = $('rTipe').value === 'guru' ? 'Guru' : 'Siswa';
   const ws = XLSX.utils.json_to_sheet(state.rekap);
   const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
-  XLSX.writeFile(wb, `Rekap_${$('rDari').value}_${$('rSampai').value}.xlsx`);
+  XLSX.utils.book_append_sheet(wb, ws, 'Rekap ' + tipe);
+  XLSX.writeFile(wb, `Rekap_${tipe}_${$('rDari').value}_${$('rSampai').value}.xlsx`);
 }
 
 function exportPDF() {
   if (!state.rekap.length) return toast('Muat data rekap dulu', true);
   if (!window.jspdf) return toast('Library PDF belum siap', true);
+  const isGuru = $('rTipe').value === 'guru';
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
-  doc.text('Rekap Absensi - ' + (state.boot.sekolah || ''), 14, 15);
+  doc.text(`Rekap Absensi ${isGuru ? 'Guru' : 'Siswa'} - ` + (state.boot.sekolah || ''), 14, 15);
   doc.autoTable({
     startY: 22,
-    head: [['Tanggal','NIS','Nama','Kelas','Masuk','Pulang','Status']],
-    body: state.rekap.map(a => [a.Tanggal,a.NIS,a.Nama,a.Kelas,a.Masuk||'-',a.Pulang||'-',a.Status])
+    head: [isGuru
+      ? ['Tanggal','Acara','ID Guru','Nama','Waktu','Status']
+      : ['Tanggal','NIS','Nama','Kelas','Masuk','Pulang','Status']],
+    body: isGuru
+      ? state.rekap.map(r => [r.Tanggal,r.Acara,r.ID_Guru,r.Nama,r.Waktu,r.Status])
+      : state.rekap.map(a => [a.Tanggal,a.NIS,a.Nama,a.Kelas,a.Masuk||'-',a.Pulang||'-',a.Status])
   });
-  doc.save(`Rekap_${$('rDari').value}_${$('rSampai').value}.pdf`);
+  doc.save(`Rekap_${isGuru?'Guru':'Siswa'}_${$('rDari').value}_${$('rSampai').value}.pdf`);
 }
 
 async function loadAcara() {
@@ -805,6 +971,16 @@ function toggleKartuTipe() {
   renderKartu();
 }
 
+function downloadQR(idx, filename) {
+  const box = $('qr_' + idx);
+  const canvas = box && box.querySelector('canvas');
+  if (!canvas) return toast('QR belum siap diunduh', true);
+  const a = document.createElement('a');
+  a.href = canvas.toDataURL('image/png');
+  a.download = filename.replace(/[^a-zA-Z0-9_-]/g, '_') + '.png';
+  a.click();
+}
+
 function renderKartu() {
   if (typeof QRCode === 'undefined') return toast('Library QR belum siap, coba lagi', true);
   const tipe = $('kTipe') ? $('kTipe').value : 'siswa';
@@ -816,11 +992,10 @@ function renderKartu() {
         <div class="name">${g.Nama}</div>
         <div class="meta">ID: ${g.ID}${g.Jabatan ? ' • ' + g.Jabatan : ''}</div>
         <div class="qr-box" id="qr_${i}"></div>
+        <button class="btn btn-soft btn-sm no-print" onclick="downloadQR(${i},'QR_Guru_${g.Nama}')">Simpan PNG</button>
       </div>
     `).join('') : '<p style="color:var(--muted)">Belum ada data guru.</p>';
-    list.forEach((g, i) => {
-      new QRCode($('qr_' + i), { text: g.ID, width: 112, height: 112 });
-    });
+    list.forEach((g, i) => new QRCode($('qr_' + i), { text: g.ID, width: 112, height: 112 }));
     return;
   }
 
@@ -832,17 +1007,31 @@ function renderKartu() {
       <div class="name">${s.Nama}</div>
       <div class="meta">NIS: ${s.NIS} • ${s.Kelas}</div>
       <div class="qr-box" id="qr_${i}"></div>
+      <button class="btn btn-soft btn-sm no-print" onclick="downloadQR(${i},'QR_${s.NIS}_${s.Nama}')">Simpan PNG</button>
     </div>
   `).join('') : '<p style="color:var(--muted)">Belum ada data siswa.</p>';
-  list.forEach((s, i) => {
-    new QRCode($('qr_' + i), { text: s.NIS, width: 112, height: 112 });
-  });
+  list.forEach((s, i) => new QRCode($('qr_' + i), { text: s.NIS, width: 112, height: 112 }));
 }
 
 function buildAdminTabs() {
   $('adminTabs').innerHTML = ADMIN_TABLES.map(t =>
     `<button class="pill ${t===state.curTable?'active':''}" onclick="loadCrud('${t}')">${t}</button>`
   ).join('');
+}
+
+function renderCrudTable() {
+  const q = ($('crudSearch').value || '').toLowerCase().trim();
+  const rows = state.curRows.map((row, idx) => ({ row, idx }))
+    .filter(({ row }) => !q || JSON.stringify(row).toLowerCase().includes(q));
+  $('crudBody').innerHTML = rows.map(({ row, idx }) => `
+    <tr>
+      ${state.curHead.map(h => `<td>${row[h] ? (String(row[h]).startsWith('http') ? `<a href="${row[h]}" target="_blank">Lihat</a>` : row[h]) : ''}</td>`).join('')}
+      <td class="row-actions">
+        <button class="btn btn-soft btn-sm" onclick="openCrudModal(${idx})">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="delCrud('${row[state.curHead[0]]}')">Hapus</button>
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="${state.curHead.length+1}" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>`;
 }
 
 async function loadCrud(tabel) {
@@ -853,15 +1042,7 @@ async function loadCrud(tabel) {
     state.curHead = r.head.filter(h => h !== 'Hash' && h !== 'Salt');
     state.curRows = r.rows;
     $('crudHead').innerHTML = `<tr>${state.curHead.map(h => `<th>${h}</th>`).join('')}<th>Aksi</th></tr>`;
-    $('crudBody').innerHTML = r.rows.map((row, idx) => `
-      <tr>
-        ${state.curHead.map(h => `<td>${row[h] ? (String(row[h]).startsWith('http') ? `<a href="${row[h]}" target="_blank">Lihat</a>` : row[h]) : ''}</td>`).join('')}
-        <td class="row-actions">
-          <button class="btn btn-soft btn-sm" onclick="openCrudModal(${idx})">Edit</button>
-          <button class="btn btn-danger btn-sm" onclick="delCrud('${row[r.head[0]]}')">Hapus</button>
-        </td>
-      </tr>
-    `).join('') || `<tr><td colspan="${state.curHead.length+1}" style="text-align:center;color:var(--muted)">Belum ada data</td></tr>`;
+    renderCrudTable();
   } catch (e) { toast(e.message, true); }
 }
 
