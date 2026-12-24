@@ -4,12 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
   <title>Sistem Absensi QR</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --primary: #0f766e;
@@ -27,9 +29,8 @@
       --danger-soft: #ffe4e6;
       --success: #059669;
       --success-soft: #d1fae5;
-      --radius: 20px;
-      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --radius: 18px;
+      --shadow: 0 6px 20px -8px rgba(15, 23, 42, 0.1);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -38,129 +39,82 @@
       margin: 0;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      background-image:
-        radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.10) 0px, transparent 48%),
-        radial-gradient(at 100% 100%, rgba(245, 158, 11, 0.08) 0px, transparent 48%);
-      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
     }
 
-    /* Header */
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: rgba(15, 118, 110, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      background: var(--primary);
       color: #fff;
-      padding: 14px 20px;
+      padding: 12px 18px;
       display: flex;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       align-items: center;
-      box-shadow: 0 4px 20px rgba(15, 118, 110, 0.2);
+      box-shadow: 0 2px 12px rgba(15, 118, 110, 0.25);
     }
     .brand { display: flex; flex-direction: column; min-width: 0; }
-    #judul {
-      font-size: 1.08rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    #subjudul {
-      font-size: 0.72rem;
-      opacity: 0.85;
-      font-weight: 500;
-    }
-    .head-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    #judul { font-size: 1.05rem; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #subjudul { font-size: 0.72rem; opacity: 0.88; }
+    .head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     #net {
-      font-size: 0.74rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.28);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #34d399; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #34d399; }
     .dot.off { background: #fb7185; }
     .btn-icon {
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.3);
       background: rgba(255, 255, 255, 0.14);
       color: #fff;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 0.78rem;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* Container */
-    .container {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 18px 16px 96px;
-    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 16px 14px 92px; }
 
-    /* Login */
-    #loginView {
-      max-width: 420px;
-      margin: 10vh auto 0;
-      padding: 0 16px;
-    }
+    #loginView { max-width: 400px; margin: 10vh auto 0; padding: 0 16px; }
     .login-card {
       background: var(--surface);
-      border-radius: 26px;
-      padding: 32px 26px;
+      border-radius: 24px;
+      padding: 30px 24px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.9);
+      border: 1px solid var(--line);
     }
     .login-logo {
-      width: 58px;
-      height: 58px;
-      border-radius: 18px;
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-size: 1.5rem;
-      font-weight: 800;
-      margin: 0 auto 16px;
-      box-shadow: 0 8px 20px rgba(15, 118, 110, 0.25);
+      width: 54px; height: 54px; border-radius: 16px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center;
+      font-size: 1.4rem; font-weight: 800;
+      margin: 0 auto 14px;
     }
-    .login-card h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      text-align: center;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-    }
-    .login-card p {
-      margin: 6px 0 22px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.86rem;
-    }
+    .login-card h1 { margin: 0; font-size: 1.3rem; text-align: center; font-weight: 800; }
+    .login-card p { margin: 6px 0 20px; text-align: center; color: var(--muted); font-size: 0.85rem; }
 
-    /* Cards & Grids */
     .card {
       background: var(--surface);
       border-radius: var(--radius);
-      padding: 20px;
+      padding: 18px;
       box-shadow: var(--shadow);
-      border: 1px solid rgba(226, 232, 240, 0.8);
-      margin-bottom: 16px;
+      border: 1px solid var(--line);
+      margin-bottom: 14px;
     }
     .card-title {
       margin: 0 0 12px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 800;
       display: flex;
       justify-content: space-between;
@@ -168,251 +122,116 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    @media (max-width: 720px) {
-      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 720px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
-    /* Stats */
-    .stat {
-      background: linear-gradient(145deg, #f8fafc, #ffffff);
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      padding: 14px 16px;
-    }
-    .stat small { color: var(--muted); font-weight: 600; font-size: 0.74rem; display: block; }
-    .stat b { font-size: 1.4rem; font-weight: 800; color: var(--text); }
+    .stat { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
+    .stat small { color: var(--muted); font-weight: 600; font-size: 0.72rem; display: block; }
+    .stat b { font-size: 1.3rem; font-weight: 800; }
 
-    /* Form */
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--muted);
-      margin: 10px 0 5px;
-    }
+    label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--muted); margin: 10px 0 4px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 13px;
-      border-radius: 12px;
-      border: 1.5px solid var(--line);
-      font-family: inherit;
-      font-size: 0.92rem;
-      color: var(--text);
-      background: #fff;
-      transition: border-color .15s, box-shadow .15s;
+      width: 100%; padding: 10px 12px; border-radius: 11px;
+      border: 1.5px solid var(--line); font-family: inherit;
+      font-size: 0.9rem; color: var(--text); background: #fff;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: none;
-      border-color: var(--primary-light);
-      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.16);
-    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); }
 
-    /* Buttons */
     .btn {
-      border: 0;
-      border-radius: 12px;
-      padding: 11px 16px;
-      font-family: inherit;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform .1s, opacity .15s, background .15s;
+      border: 0; border-radius: 11px; padding: 10px 15px;
+      font-family: inherit; font-size: 0.86rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center;
+      justify-content: center; gap: 6px;
     }
-    .btn:active { transform: scale(0.98); }
+    .btn:active { opacity: 0.85; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-dark); }
     .btn-soft { background: var(--primary-soft); color: var(--primary-dark); }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-ghost { background: #f1f5f9; color: var(--text); }
-    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-sm { padding: 7px 10px; font-size: 0.76rem; border-radius: 9px; }
     .btn-block { width: 100%; }
 
-    /* Nav Tabs */
     .nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 25;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--line);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
-      box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 25;
+      background: #ffffff; border-top: 1px solid var(--line);
+      display: flex; justify-content: space-around;
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     .nav button {
-      flex: 1;
-      max-width: 140px;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 6px 4px;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      flex: 1; max-width: 120px; border: 0; background: transparent;
+      color: var(--muted); font-family: inherit; font-size: 0.7rem;
+      font-weight: 700; padding: 6px 2px; border-radius: 10px;
+      cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 2px;
     }
-    .nav button span.ico { font-size: 1.15rem; line-height: 1; }
-    .nav button.active {
-      color: var(--primary);
-      background: var(--primary-soft);
-    }
+    .nav button span.ico { font-size: 1.1rem; line-height: 1; }
+    .nav button.active { color: var(--primary); background: var(--primary-soft); }
 
-    /* Scanner */
-    .mode-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
     .pill {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1.5px solid var(--line);
-      background: #fff;
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
+      padding: 7px 13px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: #fff;
+      font-size: 0.8rem; font-weight: 700; color: var(--muted); cursor: pointer;
     }
-    .pill.active {
-      background: var(--primary);
-      border-color: var(--primary);
-      color: #fff;
-    }
+    .pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
     #reader {
-      width: 100%;
-      max-width: 440px;
-      margin: 0 auto;
-      border-radius: 18px;
-      overflow: hidden;
-      background: #0f172a;
-      min-height: 220px;
+      width: 100%; max-width: 420px; margin: 0 auto;
+      border-radius: 16px; overflow: hidden; background: #0f172a; min-height: 200px;
     }
-    .scan-log {
-      max-height: 240px;
-      overflow: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 12px;
-    }
+    .scan-log { max-height: 220px; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
     .log-item {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: #f8fafc;
-      border: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.84rem;
+      padding: 9px 12px; border-radius: 11px; background: #f8fafc;
+      border: 1px solid var(--line); display: flex;
+      justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem;
     }
 
-    /* Badges */
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
     .b-hadir { background: var(--success-soft); color: var(--success); }
     .b-terlambat { background: var(--accent-soft); color: #b45309; }
     .b-pulang { background: #dbeafe; color: #1d4ed8; }
     .b-sakit, .b-izin { background: #e0e7ff; color: #4338ca; }
     .b-alpa, .b-err { background: var(--danger-soft); color: var(--danger); }
 
-    /* Table */
-    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; min-width: 560px; }
-    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--line); }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; min-width: 540px; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--line); }
     th { background: #f8fafc; color: var(--muted); font-weight: 700; white-space: nowrap; }
     tr:last-child td { border-bottom: 0; }
 
-    /* Kartu QR Print */
-    .cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px; }
     .id-card {
-      border: 1.5px solid var(--line);
-      border-radius: 16px;
-      padding: 14px;
-      text-align: center;
-      background: #fff;
-      page-break-inside: avoid;
+      border: 1.5px solid var(--line); border-radius: 14px; padding: 12px;
+      text-align: center; background: #fff; page-break-inside: avoid;
     }
-    .id-card .school { font-size: 0.7rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
-    .id-card .name { font-size: 0.9rem; font-weight: 800; margin: 6px 0 2px; }
-    .id-card .meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 8px; }
+    .id-card .school { font-size: 0.68rem; font-weight: 800; color: var(--primary); text-transform: uppercase; }
+    .id-card .name { font-size: 0.88rem; font-weight: 800; margin: 5px 0 2px; }
+    .id-card .meta { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
     .id-card .qr-box { display: flex; justify-content: center; }
 
-    /* Modal & Toast */
     .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 60;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5);
+      display: none; align-items: center; justify-content: center; z-index: 60; padding: 14px;
     }
     .modal-bg.open { display: flex; }
     .modal {
-      background: #fff;
-      border-radius: 22px;
-      width: 100%;
-      max-width: 480px;
-      max-height: 90vh;
-      overflow: auto;
-      padding: 22px;
-      box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+      background: #fff; border-radius: 20px; width: 100%;
+      max-width: 460px; max-height: 90vh; overflow: auto; padding: 20px;
     }
     #toast {
-      position: fixed;
-      top: 72px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 70;
-      background: #0f172a;
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: none;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.2);
+      position: fixed; top: 68px; left: 50%; transform: translateX(-50%);
+      z-index: 70; background: #0f172a; color: #fff;
+      padding: 9px 15px; border-radius: 999px; font-size: 0.8rem;
+      font-weight: 700; display: none;
     }
     .hidden { display: none !important; }
     .row-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .queue-bar {
-      background: var(--accent-soft);
-      color: #92400e;
-      border: 1px solid #fcd34d;
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
+      background: var(--accent-soft); color: #92400e; border: 1px solid #fcd34d;
+      padding: 9px 13px; border-radius: 12px; font-size: 0.8rem; font-weight: 700;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;
     }
     @media print {
       header, .nav, .no-print { display: none !important; }
@@ -426,7 +245,6 @@
 
 <div id="toast"></div>
 
-<!-- HEADER -->
 <header id="appHeader" class="hidden">
   <div class="brand">
     <div id="judul">Absensi Siswa</div>
@@ -439,7 +257,6 @@
   </div>
 </header>
 
-<!-- LOGIN VIEW -->
 <div id="loginView">
   <div class="login-card">
     <div class="login-logo">QR</div>
@@ -449,11 +266,10 @@
     <input id="lUser" placeholder="contoh: admin" autocomplete="username">
     <label>Password</label>
     <input id="lPass" type="password" placeholder="Masukkan password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
-    <button class="btn btn-primary btn-block" style="margin-top:18px" onclick="doLogin()">Masuk Aplikasi</button>
+    <button class="btn btn-primary btn-block" style="margin-top:16px" onclick="doLogin()">Masuk Aplikasi</button>
   </div>
 </div>
 
-<!-- MAIN APP -->
 <main id="appView" class="container hidden">
 
   <div id="queueBar" class="queue-bar hidden no-print">
@@ -461,9 +277,9 @@
     <button class="btn btn-accent btn-sm" onclick="syncQueue()">Sinkronkan</button>
   </div>
 
-  <!-- TAB: SCAN -->
+  <!-- SCAN -->
   <section id="tab-scan" class="tab">
-    <div class="grid-3" style="margin-bottom:14px">
+    <div class="grid-3" style="margin-bottom:12px">
       <div class="stat"><small>Total Siswa</small><b id="stSiswa">0</b></div>
       <div class="stat"><small>Jam Masuk</small><b id="stJam">07:00</b></div>
       <div class="stat"><small>Antrean Offline</small><b id="stQueue">0</b></div>
@@ -484,14 +300,14 @@
         <button class="pill" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
       </div>
 
-      <div id="acaraPickerWrap" class="hidden" style="margin-bottom:12px">
+      <div id="acaraPickerWrap" class="hidden" style="margin-bottom:10px">
         <label>Pilih Acara Guru</label>
         <select id="scanAcara"></select>
       </div>
 
       <div id="reader"></div>
 
-      <div style="margin-top:14px;display:flex;gap:8px">
+      <div style="margin-top:12px;display:flex;gap:8px">
         <input id="manualCode" placeholder="Atau ketik NIS / ID Guru lalu Enter..." onkeydown="if(event.key==='Enter')submitCode(this.value)">
         <button class="btn btn-soft" onclick="submitCode(manualCode.value)">Kirim</button>
       </div>
@@ -500,19 +316,13 @@
     </div>
   </section>
 
-  <!-- TAB: MANUAL -->
+  <!-- MANUAL -->
   <section id="tab-manual" class="tab hidden">
     <div class="card">
       <h3 class="card-title">Input Sakit / Izin / Alpa Siswa</h3>
       <div class="grid-2">
-        <div>
-          <label>Siswa</label>
-          <select id="mNis"></select>
-        </div>
-        <div>
-          <label>Tanggal</label>
-          <input id="mTgl" type="date">
-        </div>
+        <div><label>Siswa</label><select id="mNis"></select></div>
+        <div><label>Tanggal</label><input id="mTgl" type="date"></div>
         <div>
           <label>Status</label>
           <select id="mStatus">
@@ -521,10 +331,7 @@
             <option value="Alpa">Alpa</option>
           </select>
         </div>
-        <div>
-          <label>Foto Surat (Opsional)</label>
-          <input id="mFoto" type="file" accept="image/*">
-        </div>
+        <div><label>Foto Surat (Opsional)</label><input id="mFoto" type="file" accept="image/*"></div>
       </div>
       <label>Catatan</label>
       <textarea id="mCat" rows="2" placeholder="Contoh: Surat dokter terlampir"></textarea>
@@ -532,7 +339,7 @@
     </div>
   </section>
 
-  <!-- TAB: REKAP -->
+  <!-- REKAP -->
   <section id="tab-rekap" class="tab hidden">
     <div class="card">
       <div class="card-title">
@@ -542,7 +349,7 @@
           <button class="btn btn-ghost btn-sm" onclick="exportPDF()">PDF</button>
         </div>
       </div>
-      <div class="grid-4" style="margin-bottom:12px">
+      <div class="grid-4" style="margin-bottom:10px">
         <div><label>Dari</label><input id="rDari" type="date"></div>
         <div><label>Sampai</label><input id="rSampai" type="date"></div>
         <div><label>Kelas</label><select id="rKelas"><option value="">Semua Kelas</option></select></div>
@@ -559,7 +366,7 @@
     </div>
   </section>
 
-  <!-- TAB: ACARA GURU -->
+  <!-- ACARA GURU -->
   <section id="tab-acara" class="tab hidden">
     <div class="card">
       <div class="card-title">
@@ -568,7 +375,7 @@
       </div>
       <label>Pilih Acara</label>
       <select id="acFilter" onchange="renderAcara()"></select>
-      <div id="acInfo" style="margin:10px 0;font-size:0.82rem;color:var(--muted)"></div>
+      <div id="acInfo" style="margin:8px 0;font-size:0.8rem;color:var(--muted)"></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Waktu</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead>
@@ -578,7 +385,7 @@
     </div>
   </section>
 
-  <!-- TAB: KARTU -->
+  <!-- KARTU -->
   <section id="tab-kartu" class="tab hidden">
     <div class="card">
       <div class="card-title no-print">
@@ -598,7 +405,7 @@
     </div>
   </section>
 
-  <!-- TAB: ADMIN -->
+  <!-- ADMIN -->
   <section id="tab-admin" class="tab hidden">
     <div class="card">
       <div class="card-title">
@@ -617,7 +424,6 @@
 
 </main>
 
-<!-- BOTTOM NAV -->
 <nav id="bottomNav" class="nav hidden no-print">
   <button class="active" data-tab="scan" onclick="goTab('scan')"><span class="ico">📷</span><span>Scan</span></button>
   <button data-tab="manual" id="navManual" onclick="goTab('manual')"><span class="ico">📝</span><span>Manual</span></button>
@@ -627,25 +433,23 @@
   <button data-tab="admin" id="navAdmin" onclick="goTab('admin')"><span class="ico">⚙️</span><span>Admin</span></button>
 </nav>
 
-<!-- MODAL CRUD -->
 <div class="modal-bg" id="crudModal">
   <div class="modal">
     <h3 id="crudModalTitle" style="margin:0 0 10px">Tambah Data</h3>
     <div id="crudFields"></div>
-    <div class="row-actions" style="margin-top:16px;justify-content:flex-end">
+    <div class="row-actions" style="margin-top:14px;justify-content:flex-end">
       <button class="btn btn-ghost" onclick="closeModal('crudModal')">Batal</button>
       <button class="btn btn-primary" onclick="saveCrud()">Simpan</button>
     </div>
   </div>
 </div>
 
-<!-- MODAL PASSWORD -->
 <div class="modal-bg" id="pwdModal">
   <div class="modal">
     <h3 style="margin:0 0 10px">Ganti Password</h3>
     <label>Password Baru (min. 6 karakter)</label>
     <input id="pBaru" type="password" placeholder="Password baru">
-    <div class="row-actions" style="margin-top:16px;justify-content:flex-end">
+    <div class="row-actions" style="margin-top:14px;justify-content:flex-end">
       <button class="btn btn-ghost" onclick="closeModal('pwdModal')">Batal</button>
       <button class="btn btn-primary" onclick="savePassword()">Simpan</button>
     </div>
@@ -680,7 +484,7 @@ function toast(msg, err) {
   t.style.background = err ? '#e11d48' : '#0f172a';
   t.style.display = 'block';
   clearTimeout(window._tt);
-  window._tt = setTimeout(() => t.style.display = 'none', 2800);
+  window._tt = setTimeout(() => t.style.display = 'none', 2600);
 }
 
 async function api(payload) {
@@ -752,11 +556,16 @@ async function enterApp() {
   renderBoot();
   buildAdminTabs();
   try {
-    const b = await api({ action: 'boot' });
+    const [b, ac] = await Promise.all([
+      api({ action: 'boot' }),
+      api({ action: 'acara' })
+    ]);
     state.boot = b;
+    state.acaraData = ac;
     localStorage.setItem('abs_boot', JSON.stringify(b));
     renderBoot();
-    await loadAcara();
+    fillAcaraOptions(ac);
+    renderAcara();
     syncQueue();
   } catch (e) { toast('Mode offline: ' + e.message, true); }
 }
@@ -770,7 +579,12 @@ function renderBoot() {
   $('rKelas').innerHTML = '<option value="">Semua Kelas</option>' + kOpts;
   $('kKelas').innerHTML = '<option value="">Semua Kelas</option>' + kOpts;
   $('mNis').innerHTML = (b.siswa || []).map(s => `<option value="${s.NIS}">${s.NIS} — ${s.Nama} (${s.Kelas})</option>`).join('');
-  renderKartu();
+}
+
+function fillAcaraOptions(ac) {
+  const opts = (ac.acara || []).map(a => `<option value="${a.ID}">${a.Nama} (${a.Tanggal})</option>`).join('');
+  $('scanAcara').innerHTML = opts || '<option value="">Belum ada acara</option>';
+  $('acFilter').innerHTML = opts || '<option value="">Belum ada acara</option>';
 }
 
 function goTab(id) {
@@ -790,6 +604,7 @@ function setMode(m) {
 }
 
 function startCam() {
+  if (typeof Html5Qrcode === 'undefined') return toast('Library kamera belum siap, coba lagi', true);
   if (state.qr) return;
   state.qr = new Html5Qrcode('reader');
   $('btnStart').classList.add('hidden');
@@ -925,6 +740,7 @@ async function loadRekap() {
 
 function exportExcel() {
   if (!state.rekap.length) return toast('Muat data rekap dulu', true);
+  if (typeof XLSX === 'undefined') return toast('Library Excel belum siap', true);
   const ws = XLSX.utils.json_to_sheet(state.rekap);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
@@ -933,6 +749,7 @@ function exportExcel() {
 
 function exportPDF() {
   if (!state.rekap.length) return toast('Muat data rekap dulu', true);
+  if (!window.jspdf) return toast('Library PDF belum siap', true);
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   doc.text('Rekap Absensi - ' + (state.boot.sekolah || ''), 14, 15);
@@ -947,22 +764,19 @@ function exportPDF() {
 async function loadAcara() {
   try {
     state.acaraData = await api({ action: 'acara' });
-    const opts = state.acaraData.acara.map(a => `<option value="${a.ID}">${a.Nama} (${a.Tanggal})</option>`).join('');
-    $('scanAcara').innerHTML = opts || '<option value="">Belum ada acara</option>';
-    $('acFilter').innerHTML = opts || '<option value="">Belum ada acara</option>';
+    fillAcaraOptions(state.acaraData);
     renderAcara();
-    renderKartu();
   } catch (e) { toast(e.message, true); }
 }
 
 function renderAcara() {
   const id = $('acFilter').value;
-  const a = state.acaraData.acara.find(x => x.ID === id);
+  const a = (state.acaraData.acara || []).find(x => x.ID === id);
   if (!a) { $('acaraBody').innerHTML = ''; $('acInfo').textContent = ''; return; }
   $('acInfo').textContent = `Tanggal: ${a.Tanggal} • Jam: ${a.Jam||'-'} • Batas: ${a.Batas||'-'} • Tempat: ${a.Tempat||'-'}`;
   const isAdmin = state.user.role === 'Admin';
-  $('acaraBody').innerHTML = state.acaraData.guru.map(g => {
-    const ab = state.acaraData.absen.find(x => x.AcaraID === id && x.GuruID === g.ID) || {};
+  $('acaraBody').innerHTML = (state.acaraData.guru || []).map(g => {
+    const ab = (state.acaraData.absen || []).find(x => x.AcaraID === id && x.GuruID === g.ID) || {};
     const st = ab.Status || 'Belum';
     return `<tr>
       <td>${g.ID}</td><td>${g.Nama}</td><td>${g.Jabatan||''}</td>
@@ -992,6 +806,7 @@ function toggleKartuTipe() {
 }
 
 function renderKartu() {
+  if (typeof QRCode === 'undefined') return toast('Library QR belum siap, coba lagi', true);
   const tipe = $('kTipe') ? $('kTipe').value : 'siswa';
   if (tipe === 'guru') {
     const list = state.acaraData.guru || [];
