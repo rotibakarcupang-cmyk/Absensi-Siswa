@@ -713,7 +713,11 @@
       <div class="card">
         <div class="card-title">
           <span>Kehadiran Guru & Acara</span>
-          <button class="btn btn-soft btn-sm" onclick="loadAcara()">Muat Ulang</button>
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm" onclick="runAutoGuru('Hadir')">Auto Hadir (Belum)</button>
+            <button class="btn btn-danger btn-sm" onclick="runAutoGuru('Alpa')">Auto Alpa (Belum)</button>
+            <button class="btn btn-soft btn-sm" onclick="loadAcara()">Muat Ulang</button>
+          </div>
         </div>
         <label>Pilih Acara</label>
         <select id="acFilter" onchange="renderAcara()"></select>
@@ -1419,6 +1423,44 @@ async function setStatusGuru(acara, guru, status) {
     toast('Status guru: ' + msg);
     loadAcara();
   } catch (e) { toast(e.message, true); }
+}
+
+async function runAutoGuru(status) {
+  const id = $('acFilter').value;
+  if (!id) return toast('Pilih acara terlebih dahulu', true);
+
+  const a = (state.acaraData.acara || []).find(x => x.ID === id);
+  if (!a) return toast('Data acara tidak ditemukan', true);
+
+  const ikut = (a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+  const sudahAda = new Set(
+    (state.acaraData.absen || [])
+      .filter(x => x.AcaraID === id && x.Status)
+      .map(x => x.GuruID)
+  );
+  const belum = (state.acaraData.guru || [])
+    .filter(g => (!ikut.length || ikut.includes(g.ID)) && !sudahAda.has(g.ID));
+
+  if (!belum.length) return toast('Tidak ada guru yang berstatus "Belum"');
+  if (!confirm(`Ubah ${belum.length} guru berstatus "Belum" menjadi "${status}"?`)) return;
+
+  try {
+    if (status === 'Alpa') {
+      for (const g of belum) {
+        await api({ action: 'statusGuru', acara: id, guru: g.ID, status: 'Alpa', catatan: 'Otomatis oleh Admin' });
+      }
+      toast(`${belum.length} guru diubah menjadi Alpa`);
+    } else if (status === 'Hadir') {
+      const jam = a.Jam || '07:00';
+      const ts = new Date(`${a.Tanggal}T${jam}:00+07:00`).toISOString();
+      const items = belum.map(g => ({ acara: id, guru: g.ID, ts }));
+      await api({ action: 'scan', items });
+      toast(`${belum.length} guru diubah menjadi Hadir`);
+    }
+    loadAcara();
+  } catch (e) {
+    toast('Gagal: ' + e.message, true);
+  }
 }
 
 /* ID CARD LENGKAP, FOTO BESAR, & SORTING */
