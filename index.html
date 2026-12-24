@@ -7,23 +7,40 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-body{margin:0;font-family:system-ui,sans-serif;background:#eef3f2;color:#132a2a}
-header,nav{background:#0f4c4c;color:#fff;padding:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-main{max-width:760px;margin:auto;padding:12px}
-input,select,button{font:inherit;padding:10px;margin:4px 0;border:1px solid #9bb;border-radius:6px;max-width:100%;box-sizing:border-box}
-button{background:#f2b705;border:0;font-weight:600;cursor:pointer}
-.f input,.f select{display:block;width:100%}
-#hasil{padding:14px;border-radius:8px;background:#fff;text-align:center;font-size:1.3rem}
-#hasil img{width:130px;height:160px;object-fit:cover;display:block;margin:auto}
-table{border-collapse:collapse;width:100%;background:#fff}td,th{border:1px solid #cdd;padding:6px;text-align:left}
-.scroll{overflow-x:auto}.kartu{display:inline-block;width:200px;border:1px solid #000;padding:10px;margin:4px;text-align:center;background:#fff;break-inside:avoid}
-.kartu div{display:flex;justify-content:center}[hidden]{display:none!important}
-@media print{header,nav,.no{display:none!important}}
+:root{--g:#0b4a3f;--g2:#13725f;--e:#e9b44c;--bg:#f3f6f4;--t:#14231f;--line:#dbe5e0}
+*{box-sizing:border-box}body{margin:0;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--t)}
+header{background:linear-gradient(120deg,var(--g),var(--g2));color:#fff;padding:18px 20px;display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:4px solid var(--e)}
+#judul{font-size:1.25rem;font-weight:800}#net{font-size:.8rem;background:#ffffff26;padding:6px 12px;border-radius:99px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;overflow-x:auto;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1 0 74px;background:none;color:#5b706a;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px}
+nav button span{font-size:1.35rem}nav button.on{background:#e2f1ea;color:var(--g)}
+.wrap{max-width:900px;margin:auto;padding:20px 16px 110px}#title{margin:0 0 14px;font-size:1.5rem;font-weight:800}
+main{background:#fff;border:1px solid var(--line);border-radius:18px;padding:20px}
+input,select,button{font:inherit;border-radius:10px;padding:11px 14px;margin:4px 2px;max-width:100%}
+input,select{border:1px solid var(--line);background:#fbfdfc}input:focus,select:focus{outline:3px solid #13725f55}
+button{border:0;background:var(--g);color:#fff;font-weight:600;cursor:pointer}button:hover{filter:brightness(1.12)}
+#del,#pdf{background:#a63a32}#xl{background:#1d7a46}
+.f input,.f select,.f button{display:block;width:100%;margin:8px 0}
+.login{max-width:360px;margin:6vh auto;text-align:center}.login .logo{font-size:3.2rem}
+#reader{max-width:420px;margin:12px auto;border-radius:16px;overflow:hidden}
+#hasil{margin:12px 0;padding:22px;border-radius:16px;border:2px dashed var(--line);text-align:center;font-size:1.25rem}
+#hasil img{width:130px;height:160px;object-fit:cover;display:block;margin:0 auto 10px;border-radius:12px}#nis{width:100%}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:18px}
+.stat{border-radius:14px;padding:14px;color:#fff}.stat b{display:block;font-size:2rem;font-weight:800}
+.scroll{overflow-x:auto;margin-top:12px}table{border-collapse:collapse;width:100%;font-size:.9rem}
+th{background:var(--g);color:#fff;text-align:left}td,th{padding:10px 12px;border-bottom:1px solid var(--line)}tr:nth-child(even) td{background:#f5f9f7}
+.kartu{display:inline-block;width:210px;margin:6px;text-align:center;border:2px solid var(--g);border-radius:14px;overflow:hidden;padding-bottom:12px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.kartu b{display:block;background:var(--g);color:#fff;padding:10px;font-size:.85rem}.kartu div{display:flex;justify-content:center;margin:12px}
+[hidden]{display:none!important}
+@media(min-width:800px){body.in{padding-left:200px}nav{top:0;right:auto;width:200px;flex-direction:column;border-right:1px solid var(--line);padding:14px 10px}
+nav button{flex:0 0 auto;flex-direction:row;gap:10px;font-size:.95rem;padding:12px}.wrap{padding-bottom:30px}}
+@media print{header,nav,#title,.no{display:none!important}body.in{padding:0}.wrap{padding:0}main{border:0;padding:0}}
 </style></head><body>
-<header><b id="judul">Absensi Siswa</b><span id="net" style="margin-left:auto"></span></header>
+<header><b id="judul">Absensi Siswa</b><span id="net"></span></header>
 <nav id="nav" hidden></nav>
-<main id="app"></main>
+<div class="wrap"><h1 id="title" hidden></h1><main id="app"></main></div>
 <script>
 const API = 'https://script.google.com/macros/s/AKfycbwtmM-7AaJ_BzuO0tn821O35ezV5r9FvLv_1U1AHuDCUMb5EIJD9Axh9zHJO00a4gcX/exec';
 const $ = id => document.getElementById(id);
@@ -48,8 +65,8 @@ const table = (h,r) => `<div class="scroll"><table><tr>${h.map(x=>`<th>${esc(x)}
 function logout() { stop(); me = null; localStorage.removeItem('me'); login(); }
 
 function login() {
-  $('nav').hidden = true;
-  $('app').innerHTML = '<div class="f"><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button id="go">Masuk</button></div>';
+  $('nav').hidden = true; $('title').hidden = true; document.body.classList.remove('in');
+  $('app').innerHTML = '<div class="f login"><div class="logo">🎓</div><h2>Absensi Siswa</h2><p>Silakan masuk dengan akun guru</p><input id="u" placeholder="Username"><input id="p" type="password" placeholder="Password"><button id="go">Masuk</button></div>';
   $('go').onclick = () => run(async () => {
     me = await api('login', {username:$('u').value, password:$('p').value});
     set('me', me); start();
@@ -59,8 +76,8 @@ async function start() {
   const menu = {scan:'Scan', home:'Dashboard', manual:'Input manual', rekap:'Laporan', kartu:'Kartu', admin:'Data', akun:'Akun'};
   if (me.role !== 'Admin') delete menu.admin;
   if (me.role === 'Mapel') delete menu.manual;
-  $('nav').hidden = false;
-  $('nav').innerHTML = Object.entries(menu).map(([k,v]) => `<button onclick="go('${k}')">${v}</button>`).join('');
+  $('nav').hidden = false; document.body.classList.add('in');
+  $('nav').innerHTML = Object.entries(menu).map(([k,v]) => `<button data-p="${k}" onclick="go('${k}')"><span>${ICON[k]}</span>${v}</button>`).join('');
   await refresh(); go('scan'); sync();
 }
 async function refresh() {
@@ -68,7 +85,11 @@ async function refresh() {
   if (boot.sekolah) $('judul').textContent = boot.sekolah;
 }
 async function stop() { if (cam?.isScanning) await cam.stop(); }
-async function go(page) { await stop(); if (me) pages[page](); }
+async function go(page) { await stop(); if (!me) return;
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.p === page));
+  $('title').textContent = TITLE[page]; $('title').hidden = false; pages[page](); }
+const ICON = {scan:'📷',home:'📊',manual:'📝',rekap:'📁',kartu:'🪪',admin:'🗂️',akun:'👤'};
+const TITLE = {scan:'Scan kehadiran',home:'Kehadiran hari ini',manual:'Input manual',rekap:'Laporan',kartu:'Kartu pelajar',admin:'Data sekolah',akun:'Akun saya'};
 
 const pages = {
   scan() {
@@ -84,7 +105,9 @@ const pages = {
     $('app').innerHTML = 'Memuat...';
     run(async () => {
       const a = await api('rekap', {dari:today(), sampai:today()});
-      $('app').innerHTML = '<h2>Hari ini</h2>' + table(['Status','Jumlah'], ['Hadir','Terlambat','Sakit','Izin','Alpa'].map(s => [s, a.filter(x=>x.Status===s).length]))
+      const warna = {Hadir:'#1d7a46',Terlambat:'#b7791f',Sakit:'#2b6cb0',Izin:'#6b46a8',Alpa:'#a63a32'};
+      $('app').innerHTML = '<div class="stats">' + `<div class="stat" style="background:#0b4a3f">Total siswa<b>${boot.siswa.length}</b></div>`
+        + Object.entries(warna).map(([n,w]) => `<div class="stat" style="background:${w}">${n}<b>${a.filter(x=>x.Status===n).length}</b></div>`).join('') + '</div>'
         + table(['Nama','Kelas','Masuk','Pulang','Status'], a.map(x => [x.Nama,x.Kelas,x.Masuk,x.Pulang,x.Status]));
     });
   },
