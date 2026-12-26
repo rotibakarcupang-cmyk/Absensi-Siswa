@@ -659,6 +659,8 @@
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-danger { background: var(--danger-soft); color: var(--danger); }
     .btn-ghost { background: #f1f5f9; color: var(--text); }
+    .btn-wa { background: #16a34a; color: #fff; }
+    .btn-wa-soft { background: #dcfce7; color: #15803d; border: 1px solid #bbf7d0; }
     .btn-sm { padding: 7px 10px; font-size: 0.76rem; border-radius: 9px; }
     .btn-block { width: 100%; }
 
@@ -1480,6 +1482,7 @@
               <option value="acaraSiswa">Acara Siswa</option>
               <option value="guru" class="admin-only">Guru / Acara</option>
             </select>
+            <button class="btn btn-wa btn-sm" id="btnKirimWAMassal" onclick="openWAModal()">Kirim WA</button>
             <button class="btn btn-soft btn-sm" onclick="exportExcel()">Excel</button>
             <button class="btn btn-ghost btn-sm" onclick="exportPDF()">PDF</button>
           </div>
@@ -1502,8 +1505,8 @@
         <div id="rekapStatsBar" class="rekap-summary-strip hidden"></div>
         <div class="table-wrap">
           <table>
-            <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
-            <tbody id="rekapBody"><tr><td colspan="8" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr></tbody>
+            <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th><th>WA</th></tr></thead>
+            <tbody id="rekapBody"><tr><td colspan="9" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -1647,6 +1650,28 @@
     <div class="row-actions" style="margin-top:14px;justify-content:flex-end">
       <button class="btn btn-ghost" onclick="closeModal('crudModal')">Batal</button>
       <button class="btn btn-primary" onclick="saveCrud()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="waModal">
+  <div class="modal">
+    <h3 style="margin:0 0 8px">Kirim Rekap via WhatsApp (Fonnte)</h3>
+    <p style="margin:0 0 10px;font-size:0.8rem;color:var(--muted)">Pesan dikirim otomatis ke kolom <b>HP_Ortu</b> siswa menggunakan token <b>FONNTE_TOKEN</b> di Script Properties.</p>
+    <label>Filter Status yang Dikirim</label>
+    <select id="waFilterStatus" onchange="updateWAPreview()">
+      <option value="ALL">Semua yang tampil di tabel</option>
+      <option value="ALPA">Hanya Alpa / Belum Scan</option>
+      <option value="TERLAMBAT">Hanya Terlambat</option>
+      <option value="IZIN">Hanya Sakit / Izin</option>
+      <option value="HADIR">Hanya Hadir / Pulang</option>
+    </select>
+    <div id="waSummaryBox" style="margin:10px 0;padding:10px 12px;border-radius:12px;background:#f0fdf4;border:1px solid #bbf7d0;font-size:0.8rem;color:#14532d"></div>
+    <label>Contoh Isi Pesan</label>
+    <textarea id="waPreviewText" rows="4" readonly style="background:#f8fafc;font-size:0.78rem"></textarea>
+    <div class="row-actions" style="margin-top:14px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('waModal')">Batal</button>
+      <button class="btn btn-wa" id="btnSendWABulk" onclick="sendWABulk()">Kirim Sekarang</button>
     </div>
   </div>
 </div>
@@ -2327,12 +2352,13 @@ function toggleRekapTipe() {
   const tipe = $('rTipe').value;
   $('rKelasWrap').classList.toggle('hidden', tipe === 'guru');
   const heads = {
-    siswa: '<tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr>',
-    acaraSiswa: '<tr><th>Tanggal</th><th>Acara</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Waktu</th><th>Status</th><th>Catatan</th></tr>',
+    siswa: '<tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th><th>WA</th></tr>',
+    acaraSiswa: '<tr><th>Tanggal</th><th>Acara</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Waktu</th><th>Status</th><th>Catatan</th><th>WA</th></tr>',
     guru: '<tr><th>Tanggal</th><th>Acara</th><th>ID Guru</th><th>Nama Guru</th><th>Waktu</th><th>Status</th><th>Catatan</th></tr>'
   };
   $('rekapHead').innerHTML = heads[tipe] || heads.siswa;
-  const cols = tipe === 'guru' ? 7 : 8;
+  if ($('btnKirimWAMassal')) $('btnKirimWAMassal').classList.toggle('hidden', tipe === 'guru');
+  const cols = tipe === 'guru' ? 7 : 9;
   $('rekapBody').innerHTML = `<tr><td colspan="${cols}" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr>`;
   $('rekapStatsBar').classList.add('hidden');
   state.rekap = [];
@@ -2378,12 +2404,12 @@ function renderRekapTable() {
       : '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
   } else if (tipe === 'acaraSiswa') {
     $('rekapBody').innerHTML = rows.length
-      ? rows.map(r => `<tr><td>${r.Tanggal}</td><td>${r.Acara}</td><td>${r.NIS}</td><td>${r.Nama}</td><td>${r.Kelas}</td><td>${r.Waktu||'-'}</td><td><span class="badge ${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Catatan||''}</td></tr>`).join('')
-      : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
+      ? rows.map((r, i) => `<tr><td>${r.Tanggal}</td><td>${r.Acara}</td><td>${r.NIS}</td><td>${r.Nama}</td><td>${r.Kelas}</td><td>${r.Waktu||'-'}</td><td><span class="badge ${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Catatan||''}</td><td>${makeWABtn(r.NIS, r, 'acaraSiswa')}</td></tr>`).join('')
+      : '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
   } else {
     $('rekapBody').innerHTML = rows.length
-      ? rows.map(a => `<tr><td>${a.Tanggal}</td><td>${a.NIS}</td><td>${a.Nama}</td><td>${a.Kelas}</td><td>${a.Masuk||'-'}</td><td>${a.Pulang||'-'}</td><td><span class="badge ${badgeClass(a.Status)}">${a.Status}</span></td><td>${a.Catatan||''}</td></tr>`).join('')
-      : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
+      ? rows.map((a, i) => `<tr><td>${a.Tanggal}</td><td>${a.NIS}</td><td>${a.Nama}</td><td>${a.Kelas}</td><td>${a.Masuk||'-'}</td><td>${a.Pulang||'-'}</td><td><span class="badge ${badgeClass(a.Status)}">${a.Status}</span></td><td>${a.Catatan||''}</td><td>${makeWABtn(a.NIS, a, 'siswa')}</td></tr>`).join('')
+      : '<tr><td colspan="9" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
   }
 }
 
@@ -2520,6 +2546,97 @@ async function loadRekap() {
     state.rekapRawReady = true;
     renderRekapTable();
   } catch (e) { toast(e.message, true); }
+}
+
+function formatHpWA(raw) {
+  let hp = String(raw || '').replace(/[^0-9]/g, '');
+  if (!hp) return '';
+  if (hp.startsWith('0')) hp = '62' + hp.slice(1);
+  else if (hp.startsWith('8')) hp = '62' + hp;
+  return hp.length >= 10 ? hp : '';
+}
+
+function getSiswaHp(nis) {
+  const s = (state.boot.siswa || []).find(x => String(x.NIS) === String(nis));
+  return s ? formatHpWA(s.HP_Ortu) : '';
+}
+
+function buildWAPesan(rec, tipe) {
+  const sekolah = state.boot.sekolah || 'Sekolah';
+  const status = rec.Status || 'Alpa';
+  const cat = rec.Catatan ? `\nCatatan: ${rec.Catatan}` : '';
+  if (tipe === 'acaraSiswa') {
+    const jam = rec.Waktu && rec.Waktu !== '-' ? `\nWaktu Scan: ${rec.Waktu} WIB` : '';
+    return `[${sekolah}]\nAssalamu'alaikum Bapak/Ibu Wali Murid,\n\nInformasi kehadiran acara siswa:\n• Nama: ${rec.Nama}\n• Kelas: ${rec.Kelas}\n• Acara: ${rec.Acara || '-'}\n• Tanggal: ${rec.Tanggal || '-'}\n• Status: *${status}*${jam}${cat}\n\nTerima kasih.`;
+  }
+  const jamM = rec.Masuk && rec.Masuk !== '-' ? `\nJam Masuk: ${rec.Masuk} WIB` : '';
+  const jamP = rec.Pulang && rec.Pulang !== '-' ? `\nJam Pulang: ${rec.Pulang} WIB` : '';
+  return `[${sekolah}]\nAssalamu'alaikum Bapak/Ibu Wali Murid,\n\nInformasi kehadiran harian siswa:\n• Nama: ${rec.Nama}\n• Kelas: ${rec.Kelas}\n• Tanggal: ${rec.Tanggal || '-'}\n• Status: *${status}*${jamM}${jamP}${cat}\n\nTerima kasih.`;
+}
+
+function makeWABtn(nis, rec, tipe) {
+  const hp = getSiswaHp(nis);
+  if (!hp) return '<span style="color:var(--muted);font-size:0.7rem" title="HP_Ortu kosong">-</span>';
+  const url = `https://wa.me/${hp}?text=${encodeURIComponent(buildWAPesan(rec, tipe))}`;
+  return `<a class="btn btn-wa-soft btn-sm" href="${url}" target="_blank" rel="noopener" title="Kirim WA ke ${hp}" style="text-decoration:none;padding:5px 8px;font-size:0.72rem">WA</a>`;
+}
+
+function getWATargetRows() {
+  const filt = ($('waFilterStatus') && $('waFilterStatus').value) || 'ALL';
+  return getFilteredRekapRows().filter(r => {
+    const st = String(r.Status || '').toLowerCase();
+    if (filt === 'ALPA') return st.includes('alpa') || st.includes('belum');
+    if (filt === 'TERLAMBAT') return st.includes('terlambat');
+    if (filt === 'IZIN') return st.includes('sakit') || st.includes('izin');
+    if (filt === 'HADIR') return st === 'hadir' || st === 'pulang';
+    return true;
+  });
+}
+
+function openWAModal() {
+  const tipe = $('rTipe').value;
+  if (tipe === 'guru') return toast('Fitur WA wali hanya untuk siswa', true);
+  if (!getFilteredRekapRows().length) return toast('Muat data rekap terlebih dahulu', true);
+  $('waFilterStatus').value = 'ALL';
+  updateWAPreview();
+  $('waModal').classList.add('open');
+}
+
+function updateWAPreview() {
+  const tipe = $('rTipe').value;
+  const targets = getWATargetRows();
+  const ready = targets.filter(r => !!getSiswaHp(r.NIS));
+  const noHp = targets.length - ready.length;
+  $('waSummaryBox').innerHTML = `Total baris terpilih: <b>${targets.length}</b> • Siap kirim (ada HP_Ortu): <b>${ready.length}</b> • Tanpa nomor: <b>${noHp}</b>`;
+  $('waPreviewText').value = targets.length ? buildWAPesan(targets[0], tipe) : 'Tidak ada data yang cocok dengan filter status.';
+  $('btnSendWABulk').disabled = ready.length === 0;
+}
+
+async function sendWABulk() {
+  const tipe = $('rTipe').value;
+  const targets = getWATargetRows().filter(r => !!getSiswaHp(r.NIS));
+  if (!targets.length) return toast('Tidak ada siswa dengan nomor HP_Ortu valid', true);
+  if (!confirm(`Kirim laporan WhatsApp ke ${targets.length} nomor wali murid via Fonnte?`)) return;
+
+  const btn = $('btnSendWABulk');
+  btn.disabled = true;
+  btn.textContent = 'Mengirim...';
+  try {
+    const items = targets.map(r => ({
+      nis: r.NIS,
+      tanggal: r.Tanggal,
+      status: r.Status,
+      pesan: buildWAPesan(r, tipe)
+    }));
+    const res = await api({ action: 'kirimRekapWA', items });
+    toast(`Terkirim: ${res.terkirim} • Gagal: ${res.gagal} • Tanpa HP: ${res.tanpaHp}`);
+    closeModal('waModal');
+  } catch (e) {
+    toast('Gagal kirim WA: ' + e.message, true);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Kirim Sekarang';
+  }
 }
 
 function exportExcel() {
@@ -2853,10 +2970,11 @@ function renderAcaraSiswa() {
       <td>${s.NIS}</td><td>${s.Nama}</td><td>${s.Kelas}</td>
       <td>${ab.Waktu||'-'}</td>
       <td><span class="badge ${st==='Belum'?'b-alpa':badgeClass(st)}">${st}</span></td>
-      <td>
+      <td class="row-actions" style="flex-wrap:nowrap">
         <select onchange="if(this.value)setStatusAcaraSiswa('${id}','${s.NIS}',this.value);this.value=''" style="width:auto;padding:5px 8px;font-size:0.76rem">
           <option value="">Ubah...</option><option>Sakit</option><option>Izin</option><option>Alpa</option>
         </select>
+        ${makeWABtn(s.NIS, { Tanggal: a.Tanggal, Acara: a.Nama, NIS: s.NIS, Nama: s.Nama, Kelas: s.Kelas, Waktu: ab.Waktu || '-', Status: st === 'Belum' ? 'Alpa' : st, Catatan: ab.Catatan || '' }, 'acaraSiswa')}
       </td>
     </tr>`;
   }).join('');
