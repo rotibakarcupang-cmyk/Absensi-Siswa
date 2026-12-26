@@ -941,6 +941,207 @@
       padding: 9px 13px; border-radius: 12px; font-size: 0.8rem; font-weight: 700;
       display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;
     }
+    /* DESAIN KARTU LIST ACARA GURU & SISWA */
+    .event-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 14px;
+      margin: 12px 0 18px;
+    }
+    .event-card {
+      position: relative;
+      background: #ffffff;
+      border: 1.5px solid var(--line);
+      border-radius: 18px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.08);
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .event-card:hover {
+      transform: translateY(-2px);
+      border-color: #99f6e4;
+      box-shadow: 0 12px 26px -14px rgba(15, 118, 110, 0.28);
+    }
+    .event-card.active {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.18), 0 12px 26px -14px rgba(15, 118, 110, 0.3);
+    }
+    .event-card.guru.active {
+      border-color: #334155;
+      box-shadow: 0 0 0 3px rgba(51, 65, 85, 0.16), 0 12px 26px -14px rgba(15, 23, 42, 0.25);
+    }
+    .event-card-head {
+      padding: 13px 15px;
+      color: #fff;
+      background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .event-card.guru .event-card-head {
+      background: linear-gradient(135deg, #1e293b 0%, #475569 100%);
+    }
+    .event-card-head h4 {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 800;
+      line-height: 1.25;
+    }
+    .event-card-head .ev-scope {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      letter-spacing: 0.2px;
+    }
+    .ev-date-box {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 11px;
+      padding: 5px 9px;
+      text-align: center;
+      min-width: 58px;
+      flex-shrink: 0;
+      line-height: 1.1;
+    }
+    .ev-date-box b { display: block; font-size: 1.05rem; font-weight: 800; }
+    .ev-date-box span { display: block; font-size: 0.62rem; font-weight: 700; text-transform: uppercase; opacity: 0.92; margin-top: 2px; }
+    .event-card-body {
+      padding: 12px 15px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+    }
+    .ev-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .ev-meta-row span {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .ev-meta-row svg.ic { width: 13px; height: 13px; color: var(--primary); }
+    .event-card.guru .ev-meta-row svg.ic { color: #475569; }
+    .ev-prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .ev-prog-track {
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .ev-prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0f766e, #10b981);
+      transition: width .4s ease;
+    }
+    .ev-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .ev-pill {
+      font-size: 0.67rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .event-card-foot {
+      padding: 9px 14px;
+      border-top: 1px solid var(--line);
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ev-empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 28px 16px;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 16px;
+      color: var(--muted);
+      background: #f8fafc;
+      font-size: 0.85rem;
+    }
+    .ev-detail-panel {
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .ev-detail-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chk-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0;
+      cursor: pointer;
+      user-select: none;
+    }
+    .chk-inline input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    .rekap-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      align-items: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .rekap-chip {
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.72rem;
+    }
+    .rekap-chip.tot { background: #e2e8f0; color: #0f172a; }
+    .rekap-chip.hadir { background: #d1fae5; color: #047857; }
+    .rekap-chip.telat { background: #fef3c7; color: #b45309; }
+    .rekap-chip.izin { background: #e0e7ff; color: #3730a3; }
+    .rekap-chip.alpa { background: #ffe4e6; color: #be123c; }
+
     @media print {
       header, .sidebar, #sideBackdrop, .no-print { display: none !important; }
       body { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -1020,6 +1221,10 @@
     <button data-tab="kartu" onclick="goTab('kartu')">
       <svg class="ic" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="11" r="2"/><path d="M5 16c0-1.5 1.3-2.5 3-2.5s3 1 3 2.5"/><line x1="14" y1="10" x2="19" y2="10"/><line x1="14" y1="14" x2="18" y2="14"/></svg>
       <span>ID Card QR</span>
+    </button>
+    <button data-tab="acaraSiswa" id="navAcaraSiswa" onclick="goTab('acaraSiswa')">
+      <svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="8" x2="16" y2="8"/><line x1="9" y1="12" x2="14" y2="12"/></svg>
+      <span>Acara Siswa</span>
     </button>
     <div class="side-label admin-only" style="margin-top:8px">Khusus Admin</div>
     <button data-tab="acara" id="navAcara" class="admin-only" onclick="goTab('acara')">
@@ -1209,6 +1414,7 @@
         <div class="mode-pills">
           <button class="pill active" data-mode="masuk" onclick="setMode('masuk')">Siswa Masuk</button>
           <button class="pill" data-mode="pulang" onclick="setMode('pulang')">Siswa Pulang</button>
+          <button class="pill" data-mode="acaraSiswa" onclick="setMode('acaraSiswa')">Acara Siswa</button>
           <button class="pill admin-only" data-mode="guru" onclick="setMode('guru')">Absensi Guru / Acara</button>
         </div>
 
@@ -1216,6 +1422,11 @@
           <label>Pilih Acara Guru</label>
           <select id="scanAcara" onchange="renderScanAcaraDetail()"></select>
           <div id="scanAcaraDetail"></div>
+        </div>
+        <div id="acaraSiswaPickerWrap" class="hidden" style="margin-bottom:14px">
+          <label>Pilih Acara Siswa</label>
+          <select id="scanAcaraSiswa" onchange="renderScanAcaraSiswaDetail()"></select>
+          <div id="scanAcaraSiswaDetail"></div>
         </div>
 
         <div id="reader"></div>
@@ -1264,9 +1475,10 @@
         <div class="card-title">
           <span>Rekap Kehadiran</span>
           <div class="row-actions">
-            <select id="rTipe" class="admin-only" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
-              <option value="siswa">Siswa</option>
-              <option value="guru">Guru / Acara</option>
+            <select id="rTipe" style="width:auto;padding:7px 10px" onchange="toggleRekapTipe()">
+              <option value="siswa">Siswa (Harian)</option>
+              <option value="acaraSiswa">Acara Siswa</option>
+              <option value="guru" class="admin-only">Guru / Acara</option>
             </select>
             <button class="btn btn-soft btn-sm" onclick="exportExcel()">Excel</button>
             <button class="btn btn-ghost btn-sm" onclick="exportPDF()">PDF</button>
@@ -1280,7 +1492,14 @@
             <button class="btn btn-primary btn-block" onclick="loadRekap()">Tampilkan</button>
           </div>
         </div>
-        <input id="rSearch" placeholder="Cari nama, NIS, kelas, atau status..." oninput="renderRekapTable()" style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+          <label class="chk-inline">
+            <input type="checkbox" id="rIncludeBelum" checked onchange="if(state.rekapRawReady)loadRekap()">
+            <span>Sertakan yang belum scan (Alpa / Tidak Hadir)</span>
+          </label>
+          <input id="rSearch" placeholder="Cari nama, NIS, kelas, acara, atau status..." oninput="renderRekapTable()" style="max-width:340px">
+        </div>
+        <div id="rekapStatsBar" class="rekap-summary-strip hidden"></div>
         <div class="table-wrap">
           <table>
             <thead id="rekapHead"><tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr></thead>
@@ -1290,25 +1509,74 @@
       </div>
     </section>
 
+    <!-- ACARA SISWA -->
+    <section id="tab-acaraSiswa" class="tab hidden">
+      <div class="card">
+        <div class="card-title">
+          <span>Daftar Acara & Kehadiran Siswa</span>
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm admin-only" onclick="openAddAcaraQuick('AcaraSiswa')">+ Tambah Acara</button>
+            <button class="btn btn-soft btn-sm" onclick="loadAcaraSiswa()">Muat Ulang</button>
+          </div>
+        </div>
+        <input id="asSearchEvent" placeholder="Cari nama acara siswa, tempat, atau kelas peserta..." oninput="renderAcaraSiswaCards()" style="margin-bottom:4px">
+        <select id="asFilter" class="hidden" onchange="renderAcaraSiswa()"></select>
+        <div class="event-list-grid" id="acaraSiswaCards"></div>
+
+        <div class="ev-detail-panel" id="acaraSiswaDetailPanel">
+          <div class="ev-detail-head">
+            <div>
+              <b id="asDetailTitle" style="font-size:0.95rem">Pilih acara di atas</b>
+              <div id="asInfo" style="font-size:0.78rem;color:var(--muted);margin-top:2px"></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" onclick="runAutoAcaraSiswa('Hadir')">Auto Hadir (Belum)</button>
+              <button class="btn btn-danger btn-sm" onclick="runAutoAcaraSiswa('Alpa')">Auto Alpa (Belum)</button>
+            </div>
+          </div>
+          <input id="asSearchPeserta" placeholder="Cari nama siswa, NIS, atau kelas..." oninput="renderAcaraSiswa()" style="margin-bottom:10px">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Waktu</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody id="acaraSiswaBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ACARA GURU (ADMIN ONLY) -->
     <section id="tab-acara" class="tab hidden">
       <div class="card">
         <div class="card-title">
-          <span>Kehadiran Guru & Acara</span>
+          <span>Daftar Acara & Kehadiran Guru</span>
           <div class="row-actions">
-            <button class="btn btn-primary btn-sm" onclick="runAutoGuru('Hadir')">Auto Hadir (Belum)</button>
-            <button class="btn btn-danger btn-sm" onclick="runAutoGuru('Alpa')">Auto Alpa (Belum)</button>
+            <button class="btn btn-primary btn-sm" onclick="openAddAcaraQuick('Acara')">+ Tambah Acara</button>
             <button class="btn btn-soft btn-sm" onclick="loadAcara()">Muat Ulang</button>
           </div>
         </div>
-        <label>Pilih Acara</label>
-        <select id="acFilter" onchange="renderAcara()"></select>
-        <div id="acInfo" style="margin:8px 0;font-size:0.8rem;color:var(--muted)"></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Waktu</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead>
-            <tbody id="acaraBody"></tbody>
-          </table>
+        <input id="acSearchEvent" placeholder="Cari nama acara guru atau tempat..." oninput="renderAcaraCards()" style="margin-bottom:4px">
+        <select id="acFilter" class="hidden" onchange="renderAcara()"></select>
+        <div class="event-list-grid" id="acaraGuruCards"></div>
+
+        <div class="ev-detail-panel" id="acaraGuruDetailPanel">
+          <div class="ev-detail-head">
+            <div>
+              <b id="acDetailTitle" style="font-size:0.95rem">Pilih acara di atas</b>
+              <div id="acInfo" style="font-size:0.78rem;color:var(--muted);margin-top:2px"></div>
+            </div>
+            <div class="row-actions">
+              <button class="btn btn-primary btn-sm" onclick="runAutoGuru('Hadir')">Auto Hadir (Belum)</button>
+              <button class="btn btn-danger btn-sm" onclick="runAutoGuru('Alpa')">Auto Alpa (Belum)</button>
+            </div>
+          </div>
+          <input id="acSearchPeserta" placeholder="Cari nama guru, ID, atau jabatan..." oninput="renderAcara()" style="margin-bottom:10px">
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ID</th><th>Nama Guru</th><th>Jabatan</th><th>Waktu</th><th>Status</th><th class="admin-only">Aksi</th></tr></thead>
+              <tbody id="acaraBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -1397,7 +1665,7 @@
 
 <script>
 const API_URL = 'https://script.google.com/macros/s/AKfycbwtmM-7AaJ_BzuO0tn821O35ezV5r9FvLv_1U1AHuDCUMb5EIJD9Axh9zHJO00a4gcX/exec';
-const ADMIN_TABLES = ['Siswa','Kelas','Users','Jadwal','Guru','Acara','Setting'];
+const ADMIN_TABLES = ['Siswa','Kelas','Users','Jadwal','Guru','Acara','AcaraSiswa','Setting'];
 const KARTU_PAGE = 24;
 
 let state = {
@@ -1411,6 +1679,8 @@ let state = {
   stats: { hadir: 0, telat: 0, pulang: 0 },
   rekap: [],
   acaraData: { acara:[], absen:[], guru:[] },
+  acaraSiswaData: { acara:[], absen:[] },
+  rekapRawReady: false,
   curTable: 'Siswa',
   curHead: [],
   curRows: [],
@@ -1423,7 +1693,10 @@ let state = {
 
 const $ = id => document.getElementById(id);
 const isAdminUser = () => state.user && state.user.role === 'Admin';
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
 const initials = name => String(name || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 
 function toggleSidebar(open) {
@@ -1612,14 +1885,21 @@ async function enterApp() {
   renderBoot();
   buildAdminTabs();
   try {
-    const tasks = [api({ action: 'boot' })];
+    const tasks = [api({ action: 'boot' }), api({ action: 'acaraSiswa' }).catch(() => ({ acara:[], absen:[] }))];
     if (isAdmin) tasks.push(api({ action: 'acara' }));
-    const [b, ac] = await Promise.all(tasks);
+    const [b, as, ac] = await Promise.all(tasks);
     state.boot = b;
     localStorage.setItem('abs_boot', JSON.stringify(b));
+    if (as) {
+      state.acaraSiswaData = as;
+      fillAcaraSiswaOptions(as);
+      renderAcaraSiswaCards();
+      renderAcaraSiswa();
+    }
     if (isAdmin && ac) {
       state.acaraData = ac;
       fillAcaraOptions(ac);
+      renderAcaraCards();
       renderAcara();
     }
     renderBoot();
@@ -1777,6 +2057,7 @@ function goTab(id) {
   if (id === 'dashboard') loadDashboard();
   if (id === 'admin') loadCrud(state.curTable);
   if (id === 'acara') loadAcara();
+  if (id === 'acaraSiswa') loadAcaraSiswa();
   if (id === 'kartu') resetKartu();
 }
 
@@ -1788,7 +2069,9 @@ function setMode(m) {
   state.mode = m;
   document.querySelectorAll('#tab-scan .pill').forEach(p => p.classList.toggle('active', p.dataset.mode === m));
   $('acaraPickerWrap').classList.toggle('hidden', m !== 'guru');
+  $('acaraSiswaPickerWrap').classList.toggle('hidden', m !== 'acaraSiswa');
   if (m === 'guru') renderScanAcaraDetail();
+  if (m === 'acaraSiswa') renderScanAcaraSiswaDetail();
 }
 
 function startCam() {
@@ -1920,8 +2203,12 @@ async function submitCode(raw) {
   let item;
   if (curMode === 'guru') {
     const acara = $('scanAcara').value;
-    if (!acara) return toast('Pilih acara terlebih dahulu', true);
+    if (!acara) return toast('Pilih acara guru terlebih dahulu', true);
     item = { acara, guru: code, ts: new Date().toISOString() };
+  } else if (curMode === 'acaraSiswa') {
+    const acaraSiswa = $('scanAcaraSiswa').value;
+    if (!acaraSiswa) return toast('Pilih acara siswa terlebih dahulu', true);
+    item = { acaraSiswa, nis: code, ts: new Date().toISOString() };
   } else {
     item = { nis: code, mode: curMode, ts: new Date().toISOString() };
   }
@@ -2012,25 +2299,87 @@ async function saveManual() {
   } catch (e) { toast(e.message, true); }
 }
 
+function getDatesInRange(dari, sampai, maxDays = 62) {
+  const out = [];
+  if (!dari || !sampai || dari > sampai) return out;
+  const cur = new Date(dari + 'T00:00:00');
+  const end = new Date(sampai + 'T00:00:00');
+  while (cur <= end && out.length < maxDays) {
+    out.push(`${cur.getFullYear()}-${String(cur.getMonth()+1).padStart(2,'0')}-${String(cur.getDate()).padStart(2,'0')}`);
+    cur.setDate(cur.getDate() + 1);
+  }
+  return out;
+}
+
+function formatEventDateParts(tglStr) {
+  if (!tglStr) return { day: '-', mon: '-', full: '-' };
+  const d = new Date(tglStr + 'T00:00:00');
+  if (isNaN(d)) return { day: tglStr.slice(-2), mon: '', full: tglStr };
+  return {
+    day: String(d.getDate()).padStart(2, '0'),
+    mon: d.toLocaleDateString('id-ID', { month: 'short' }),
+    full: d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+  };
+}
+
 function toggleRekapTipe() {
-  if (!isAdminUser()) $('rTipe').value = 'siswa';
-  const isGuru = $('rTipe').value === 'guru';
-  $('rKelasWrap').classList.toggle('hidden', isGuru);
-  $('rekapHead').innerHTML = isGuru
-    ? '<tr><th>Tanggal</th><th>Acara</th><th>ID Guru</th><th>Nama Guru</th><th>Waktu</th><th>Status</th><th>Catatan</th></tr>'
-    : '<tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr>';
-  $('rekapBody').innerHTML = `<tr><td colspan="${isGuru?7:8}" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr>`;
+  if (!isAdminUser() && $('rTipe').value === 'guru') $('rTipe').value = 'siswa';
+  const tipe = $('rTipe').value;
+  $('rKelasWrap').classList.toggle('hidden', tipe === 'guru');
+  const heads = {
+    siswa: '<tr><th>Tanggal</th><th>NIS</th><th>Nama</th><th>Kelas</th><th>Masuk</th><th>Pulang</th><th>Status</th><th>Catatan</th></tr>',
+    acaraSiswa: '<tr><th>Tanggal</th><th>Acara</th><th>NIS</th><th>Nama Siswa</th><th>Kelas</th><th>Waktu</th><th>Status</th><th>Catatan</th></tr>',
+    guru: '<tr><th>Tanggal</th><th>Acara</th><th>ID Guru</th><th>Nama Guru</th><th>Waktu</th><th>Status</th><th>Catatan</th></tr>'
+  };
+  $('rekapHead').innerHTML = heads[tipe] || heads.siswa;
+  const cols = tipe === 'guru' ? 7 : 8;
+  $('rekapBody').innerHTML = `<tr><td colspan="${cols}" style="text-align:center;color:var(--muted)">Klik Tampilkan untuk memuat data</td></tr>`;
+  $('rekapStatsBar').classList.add('hidden');
   state.rekap = [];
+  state.rekapRawReady = false;
+}
+
+function renderRekapStats(rows) {
+  const bar = $('rekapStatsBar');
+  if (!bar) return;
+  if (!rows.length) { bar.classList.add('hidden'); return; }
+  let hadir = 0, telat = 0, izin = 0, alpa = 0;
+  rows.forEach(r => {
+    const st = String(r.Status || '').toLowerCase();
+    if (st === 'hadir' || st === 'pulang') hadir++;
+    else if (st.includes('terlambat')) telat++;
+    else if (st.includes('sakit') || st.includes('izin')) izin++;
+    else alpa++;
+  });
+  bar.classList.remove('hidden');
+  bar.innerHTML = `
+    <span style="color:var(--muted);margin-right:4px">Ringkasan:</span>
+    <span class="rekap-chip tot">Total: ${rows.length}</span>
+    <span class="rekap-chip hadir">Hadir: ${hadir}</span>
+    <span class="rekap-chip telat">Terlambat: ${telat}</span>
+    <span class="rekap-chip izin">Sakit/Izin: ${izin}</span>
+    <span class="rekap-chip alpa">Alpa / Belum Scan: ${alpa}</span>
+  `;
+}
+
+function getFilteredRekapRows() {
+  const q = ($('rSearch').value || '').toLowerCase().trim();
+  return state.rekap.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
 }
 
 function renderRekapTable() {
-  const isGuru = $('rTipe').value === 'guru' && isAdminUser();
-  const q = ($('rSearch').value || '').toLowerCase().trim();
-  const rows = state.rekap.filter(r => !q || JSON.stringify(r).toLowerCase().includes(q));
-  if (isGuru) {
+  const tipe = $('rTipe').value;
+  const rows = getFilteredRekapRows();
+  renderRekapStats(rows);
+
+  if (tipe === 'guru' && isAdminUser()) {
     $('rekapBody').innerHTML = rows.length
-      ? rows.map(r => `<tr><td>${r.Tanggal}</td><td>${r.Acara}</td><td>${r.ID_Guru}</td><td>${r.Nama}</td><td>${r.Waktu}</td><td><span class="badge ${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Catatan}</td></tr>`).join('')
+      ? rows.map(r => `<tr><td>${r.Tanggal}</td><td>${r.Acara}</td><td>${r.ID_Guru}</td><td>${r.Nama}</td><td>${r.Waktu||'-'}</td><td><span class="badge ${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Catatan||''}</td></tr>`).join('')
       : '<tr><td colspan="7" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
+  } else if (tipe === 'acaraSiswa') {
+    $('rekapBody').innerHTML = rows.length
+      ? rows.map(r => `<tr><td>${r.Tanggal}</td><td>${r.Acara}</td><td>${r.NIS}</td><td>${r.Nama}</td><td>${r.Kelas}</td><td>${r.Waktu||'-'}</td><td><span class="badge ${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Catatan||''}</td></tr>`).join('')
+      : '<tr><td colspan="8" style="text-align:center;color:var(--muted)">Tidak ada data</td></tr>';
   } else {
     $('rekapBody').innerHTML = rows.length
       ? rows.map(a => `<tr><td>${a.Tanggal}</td><td>${a.NIS}</td><td>${a.Nama}</td><td>${a.Kelas}</td><td>${a.Masuk||'-'}</td><td>${a.Pulang||'-'}</td><td><span class="badge ${badgeClass(a.Status)}">${a.Status}</span></td><td>${a.Catatan||''}</td></tr>`).join('')
@@ -2040,67 +2389,269 @@ function renderRekapTable() {
 
 async function loadRekap() {
   const dari = $('rDari').value, sampai = $('rSampai').value;
-  if ($('rTipe').value === 'guru' && isAdminUser()) {
+  const kelas = $('rKelas').value;
+  const tipe = $('rTipe').value;
+  const includeBelum = $('rIncludeBelum') ? $('rIncludeBelum').checked : true;
+
+  if (!dari || !sampai) return toast('Pilih rentang tanggal terlebih dahulu', true);
+  if (dari > sampai) return toast('Tanggal mulai tidak boleh lebih besar dari tanggal akhir', true);
+
+  if (tipe === 'guru' && isAdminUser()) {
     try {
       const ac = await api({ action: 'acara' });
       state.acaraData = ac;
-      const acaraMap = Object.fromEntries((ac.acara || []).map(a => [a.ID, a]));
-      state.rekap = (ac.absen || [])
-        .map(ab => {
-          const a = acaraMap[ab.AcaraID] || {};
-          return {
+      const evs = (ac.acara || []).filter(a => a.Tanggal >= dari && a.Tanggal <= sampai)
+        .sort((a, b) => a.Tanggal.localeCompare(b.Tanggal));
+      const absenMap = Object.fromEntries((ac.absen || []).map(ab => [`${ab.AcaraID}_${ab.GuruID}`, ab]));
+      const out = [];
+
+      if (includeBelum) {
+        evs.forEach(a => {
+          const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+          const listGuru = (ac.guru || []).filter(g => !ikut.length || ikut.includes(g.ID));
+          listGuru.forEach(g => {
+            const ab = absenMap[`${a.ID}_${g.ID}`];
+            out.push({
+              Tanggal: a.Tanggal || '', Acara: a.Nama || a.ID,
+              ID_Guru: g.ID, Nama: g.Nama,
+              Waktu: (ab && ab.Waktu) || '-',
+              Status: (ab && ab.Status) || 'Alpa',
+              Catatan: (ab && ab.Catatan) || (ab ? '' : 'Tidak melakukan scan')
+            });
+          });
+        });
+      } else {
+        const acaraMap = Object.fromEntries(evs.map(a => [a.ID, a]));
+        (ac.absen || []).forEach(ab => {
+          const a = acaraMap[ab.AcaraID];
+          if (!a) return;
+          out.push({
             Tanggal: a.Tanggal || '', Acara: a.Nama || ab.AcaraID,
             ID_Guru: ab.GuruID, Nama: ab.Nama, Waktu: ab.Waktu || '-',
             Status: ab.Status, Catatan: ab.Catatan || ''
-          };
-        })
-        .filter(r => r.Tanggal >= dari && r.Tanggal <= sampai)
+          });
+        });
+      }
+      state.rekap = out;
+      state.rekapRawReady = true;
+      renderRekapTable();
+    } catch (e) { toast(e.message, true); }
+    return;
+  }
+
+  if (tipe === 'acaraSiswa') {
+    try {
+      const as = await api({ action: 'acaraSiswa' });
+      state.acaraSiswaData = as;
+      const evs = (as.acara || []).filter(a => a.Tanggal >= dari && a.Tanggal <= sampai)
         .sort((a, b) => a.Tanggal.localeCompare(b.Tanggal));
+      const absenMap = Object.fromEntries((as.absen || []).map(ab => [`${ab.AcaraID}_${ab.NIS}`, ab]));
+      const out = [];
+
+      if (includeBelum) {
+        evs.forEach(a => {
+          const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+          const listSiswa = (state.boot.siswa || []).filter(s =>
+            (!kelas || s.Kelas === kelas) &&
+            (!ikut.length || ikut.includes(s.NIS) || ikut.includes(s.Kelas))
+          );
+          listSiswa.sort((x, y) => String(x.Kelas).localeCompare(String(y.Kelas)) || String(x.Nama).localeCompare(String(y.Nama)));
+          listSiswa.forEach(s => {
+            const ab = absenMap[`${a.ID}_${s.NIS}`];
+            out.push({
+              Tanggal: a.Tanggal || '', Acara: a.Nama || a.ID,
+              NIS: s.NIS, Nama: s.Nama, Kelas: s.Kelas,
+              Waktu: (ab && ab.Waktu) || '-',
+              Status: (ab && ab.Status) || 'Alpa',
+              Catatan: (ab && ab.Catatan) || (ab ? '' : 'Tidak melakukan scan')
+            });
+          });
+        });
+      } else {
+        const acaraMap = Object.fromEntries(evs.map(a => [a.ID, a]));
+        (as.absen || []).forEach(ab => {
+          const a = acaraMap[ab.AcaraID];
+          if (!a || (kelas && ab.Kelas !== kelas)) return;
+          out.push({
+            Tanggal: a.Tanggal || '', Acara: a.Nama || ab.AcaraID,
+            NIS: ab.NIS, Nama: ab.Nama, Kelas: ab.Kelas, Waktu: ab.Waktu || '-',
+            Status: ab.Status, Catatan: ab.Catatan || ''
+          });
+        });
+      }
+      state.rekap = out;
+      state.rekapRawReady = true;
       renderRekapTable();
     } catch (e) { toast(e.message, true); }
     return;
   }
 
   try {
-    state.rekap = await api({ action: 'rekap', dari, sampai, kelas: $('rKelas').value });
+    const raw = await api({ action: 'rekap', dari, sampai, kelas });
+    if (includeBelum) {
+      const dates = getDatesInRange(dari, sampai, 62);
+      const map = new Map();
+      (raw || []).forEach(a => map.set(`${a.Tanggal}_${a.NIS}`, a));
+      const siswaList = (state.boot.siswa || [])
+        .filter(s => !kelas || s.Kelas === kelas)
+        .sort((a, b) => String(a.Kelas).localeCompare(String(b.Kelas)) || String(a.Nama).localeCompare(String(b.Nama)));
+      const full = [];
+      dates.forEach(tgl => {
+        siswaList.forEach(s => {
+          const found = map.get(`${tgl}_${s.NIS}`);
+          if (found) {
+            full.push({
+              Tanggal: found.Tanggal, NIS: found.NIS, Nama: found.Nama, Kelas: found.Kelas,
+              Masuk: found.Masuk || '-', Pulang: found.Pulang || '-',
+              Status: found.Status || 'Alpa', Catatan: found.Catatan || ''
+            });
+          } else {
+            full.push({
+              Tanggal: tgl, NIS: s.NIS, Nama: s.Nama, Kelas: s.Kelas,
+              Masuk: '-', Pulang: '-', Status: 'Alpa', Catatan: 'Tidak melakukan scan'
+            });
+          }
+        });
+      });
+      state.rekap = full;
+    } else {
+      state.rekap = raw || [];
+    }
+    state.rekapRawReady = true;
     renderRekapTable();
   } catch (e) { toast(e.message, true); }
 }
 
 function exportExcel() {
-  if (!state.rekap.length) return toast('Muat data rekap dulu', true);
+  const rows = getFilteredRekapRows();
+  if (!rows.length) return toast('Muat data rekap dulu', true);
   if (typeof XLSX === 'undefined') return toast('Library Excel belum siap', true);
-  const tipe = ($('rTipe').value === 'guru' && isAdminUser()) ? 'Guru' : 'Siswa';
-  const ws = XLSX.utils.json_to_sheet(state.rekap);
+  const tipeMap = { guru: 'Guru', acaraSiswa: 'Acara_Siswa', siswa: 'Siswa' };
+  const tipe = tipeMap[$('rTipe').value] || 'Siswa';
+  const clean = rows.map(r => {
+    const o = Object.assign({}, r);
+    delete o._row; delete o.Key; delete o.Lampiran;
+    return o;
+  });
+  const ws = XLSX.utils.json_to_sheet(clean);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Rekap ' + tipe);
   XLSX.writeFile(wb, `Rekap_${tipe}_${$('rDari').value}_${$('rSampai').value}.xlsx`);
 }
 
 function exportPDF() {
-  if (!state.rekap.length) return toast('Muat data rekap dulu', true);
+  const rows = getFilteredRekapRows();
+  if (!rows.length) return toast('Muat data rekap dulu', true);
   if (!window.jspdf) return toast('Library PDF belum siap', true);
-  const isGuru = $('rTipe').value === 'guru' && isAdminUser();
+  const tipe = $('rTipe').value;
   const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
-  doc.text(`Rekap Absensi ${isGuru ? 'Guru' : 'Siswa'} - ` + (state.boot.sekolah || ''), 14, 15);
-  doc.autoTable({
-    startY: 22,
-    head: [isGuru
-      ? ['Tanggal','Acara','ID Guru','Nama','Waktu','Status']
-      : ['Tanggal','NIS','Nama','Kelas','Masuk','Pulang','Status']],
-    body: isGuru
-      ? state.rekap.map(r => [r.Tanggal,r.Acara,r.ID_Guru,r.Nama,r.Waktu,r.Status])
-      : state.rekap.map(a => [a.Tanggal,a.NIS,a.Nama,a.Kelas,a.Masuk||'-',a.Pulang||'-',a.Status])
-  });
-  doc.save(`Rekap_${isGuru?'Guru':'Siswa'}_${$('rDari').value}_${$('rSampai').value}.pdf`);
+  const doc = new jsPDF({ orientation: 'landscape' });
+  const label = tipe === 'guru' ? 'Guru / Acara' : (tipe === 'acaraSiswa' ? 'Acara Siswa' : 'Siswa (Harian)');
+  doc.text(`Rekap Absensi ${label} - ${state.boot.sekolah || ''} (${$('rDari').value} s/d ${$('rSampai').value})`, 14, 15);
+  const head = tipe === 'guru'
+    ? [['Tanggal','Acara','ID Guru','Nama','Waktu','Status','Catatan']]
+    : (tipe === 'acaraSiswa'
+      ? [['Tanggal','Acara','NIS','Nama Siswa','Kelas','Waktu','Status','Catatan']]
+      : [['Tanggal','NIS','Nama','Kelas','Masuk','Pulang','Status','Catatan']]);
+  const body = tipe === 'guru'
+    ? rows.map(r => [r.Tanggal,r.Acara,r.ID_Guru,r.Nama,r.Waktu||'-',r.Status,r.Catatan||''])
+    : (tipe === 'acaraSiswa'
+      ? rows.map(r => [r.Tanggal,r.Acara,r.NIS,r.Nama,r.Kelas,r.Waktu||'-',r.Status,r.Catatan||''])
+      : rows.map(a => [a.Tanggal,a.NIS,a.Nama,a.Kelas,a.Masuk||'-',a.Pulang||'-',a.Status,a.Catatan||'']));
+  doc.autoTable({ startY: 22, head, body, styles: { fontSize: 8 } });
+  const fMap = { guru: 'Guru', acaraSiswa: 'Acara_Siswa', siswa: 'Siswa' };
+  doc.save(`Rekap_${fMap[tipe]||'Siswa'}_${$('rDari').value}_${$('rSampai').value}.pdf`);
+}
+
+function openAddAcaraQuick(tabel) {
+  if (!isAdminUser()) return toast('Akses khusus Admin', true);
+  goTab('admin');
+  loadCrud(tabel).then(() => openCrudModal());
+}
+
+function selectAcaraGuru(id) {
+  $('acFilter').value = id;
+  renderAcaraCards();
+  renderAcara();
+}
+
+function jumpScanAcaraGuru(id, ev) {
+  if (ev) ev.stopPropagation();
+  goTab('scan');
+  setMode('guru');
+  $('scanAcara').value = id;
+  renderScanAcaraDetail();
+}
+
+function renderAcaraCards() {
+  const wrap = $('acaraGuruCards');
+  if (!wrap) return;
+  const q = (($('acSearchEvent') && $('acSearchEvent').value) || '').toLowerCase().trim();
+  const activeId = $('acFilter').value;
+  const list = (state.acaraData.acara || []).filter(a =>
+    !q || `${a.Nama} ${a.Tempat||''} ${a.Tanggal||''} ${a.Keterangan||''}`.toLowerCase().includes(q)
+  );
+  if (!list.length) {
+    wrap.innerHTML = '<div class="ev-empty">Belum ada acara guru yang sesuai. Klik <b>+ Tambah Acara</b> untuk membuat baru.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(a => {
+    const dp = formatEventDateParts(a.Tanggal);
+    const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+    const daftarGuru = (state.acaraData.guru || []).filter(g => !ikut.length || ikut.includes(g.ID));
+    const absenAcara = (state.acaraData.absen || []).filter(x => x.AcaraID === a.ID);
+    let hadir = 0, telat = 0, izin = 0;
+    const seen = new Set();
+    absenAcara.forEach(ab => {
+      seen.add(ab.GuruID);
+      const st = String(ab.Status || '').toLowerCase();
+      if (st === 'hadir') hadir++;
+      else if (st === 'terlambat') telat++;
+      else if (st === 'sakit' || st === 'izin' || st === 'alpa') izin++;
+    });
+    const belum = Math.max(0, daftarGuru.length - seen.size);
+    const pct = daftarGuru.length ? Math.round(((hadir + telat) / daftarGuru.length) * 100) : 0;
+    return `
+      <div class="event-card guru ${a.ID === activeId ? 'active' : ''}" onclick="selectAcaraGuru('${a.ID}')">
+        <div class="event-card-head">
+          <div style="min-width:0">
+            <h4>${a.Nama || 'Acara Guru'}</h4>
+            <span class="ev-scope">${ikut.length ? ikut.length + ' Guru Terpilih' : 'Semua Guru (' + daftarGuru.length + ')'}</span>
+          </div>
+          <div class="ev-date-box"><b>${dp.day}</b><span>${dp.mon}</span></div>
+        </div>
+        <div class="event-card-body">
+          <div class="ev-meta-row">
+            <span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${a.Jam || '-'}${a.Batas ? ' (Batas ' + a.Batas + ')' : ''}</span>
+            <span><svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${a.Tempat || '-'}</span>
+          </div>
+          <div>
+            <div class="ev-prog-head"><span>Kehadiran</span><span>${hadir + telat}/${daftarGuru.length} (${pct}%)</span></div>
+            <div class="ev-prog-track"><div class="ev-prog-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="ev-pills">
+            <span class="ev-pill b-hadir">Hadir ${hadir}</span>
+            <span class="ev-pill b-terlambat">Telat ${telat}</span>
+            <span class="ev-pill b-sakit">Izin/Sakit ${izin}</span>
+            <span class="ev-pill b-alpa">Belum ${belum}</span>
+          </div>
+        </div>
+        <div class="event-card-foot">
+          <small style="color:var(--muted);font-weight:700">${dp.full}</small>
+          <button class="btn btn-primary btn-sm" onclick="jumpScanAcaraGuru('${a.ID}', event)">Scan</button>
+        </div>
+      </div>`;
+  }).join('');
 }
 
 async function loadAcara() {
   if (!isAdminUser()) return;
   try {
     state.acaraData = await api({ action: 'acara' });
+    const prev = $('acFilter').value;
     fillAcaraOptions(state.acaraData);
+    if (prev && (state.acaraData.acara || []).some(a => a.ID === prev)) $('acFilter').value = prev;
+    renderAcaraCards();
     renderAcara();
   } catch (e) { toast(e.message, true); }
 }
@@ -2109,22 +2660,253 @@ function renderAcara() {
   if (!isAdminUser()) return;
   const id = $('acFilter').value;
   const a = (state.acaraData.acara || []).find(x => x.ID === id);
-  if (!a) { $('acaraBody').innerHTML = ''; $('acInfo').textContent = ''; return; }
+  if (!a) {
+    $('acaraBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Pilih acara di atas</td></tr>';
+    $('acInfo').textContent = '';
+    if ($('acDetailTitle')) $('acDetailTitle').textContent = 'Pilih acara di atas';
+    return;
+  }
+  if ($('acDetailTitle')) $('acDetailTitle').textContent = a.Nama || 'Acara Guru';
   $('acInfo').textContent = `Tanggal: ${a.Tanggal} • Jam: ${a.Jam||'-'} • Batas: ${a.Batas||'-'} • Tempat: ${a.Tempat||'-'}`;
-  $('acaraBody').innerHTML = (state.acaraData.guru || []).map(g => {
+  const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+  const q = (($('acSearchPeserta') && $('acSearchPeserta').value) || '').toLowerCase().trim();
+  const listGuru = (state.acaraData.guru || []).filter(g =>
+    (!ikut.length || ikut.includes(g.ID)) &&
+    (!q || `${g.ID} ${g.Nama} ${g.Jabatan||''}`.toLowerCase().includes(q))
+  );
+  $('acaraBody').innerHTML = listGuru.length ? listGuru.map(g => {
     const ab = (state.acaraData.absen || []).find(x => x.AcaraID === id && x.GuruID === g.ID) || {};
     const st = ab.Status || 'Belum';
     return `<tr>
       <td>${g.ID}</td><td>${g.Nama}</td><td>${g.Jabatan||''}</td>
       <td>${ab.Waktu||'-'}</td>
-      <td><span class="badge ${st==='Belum'?'':badgeClass(st)}">${st}</span></td>
+      <td><span class="badge ${st==='Belum'?'b-alpa':badgeClass(st)}">${st}</span></td>
       <td>
         <select onchange="if(this.value)setStatusGuru('${id}','${g.ID}',this.value);this.value=''" style="width:auto;padding:5px 8px;font-size:0.76rem">
           <option value="">Ubah...</option><option>Sakit</option><option>Izin</option><option>Alpa</option>
         </select>
       </td>
     </tr>`;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Tidak ada peserta ditemukan</td></tr>';
+}
+
+/* ====== ACARA SISWA ====== */
+function fillAcaraSiswaOptions(as) {
+  const opts = (as.acara || []).map(a => `<option value="${a.ID}">${a.Nama} (${a.Tanggal})</option>`).join('');
+  if ($('scanAcaraSiswa')) $('scanAcaraSiswa').innerHTML = opts || '<option value="">Belum ada acara siswa</option>';
+  if ($('asFilter')) $('asFilter').innerHTML = opts || '<option value="">Belum ada acara siswa</option>';
+  renderScanAcaraSiswaDetail();
+}
+
+function renderScanAcaraSiswaDetail() {
+  const wrap = $('scanAcaraSiswaDetail');
+  if (!wrap) return;
+  const id = $('scanAcaraSiswa').value;
+  const a = (state.acaraSiswaData.acara || []).find(x => x.ID === id);
+  if (!a) { wrap.innerHTML = ''; return; }
+  const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+  const daftarSiswa = (state.boot.siswa || []).filter(s => !ikut.length || ikut.includes(s.NIS) || ikut.includes(s.Kelas));
+  const absenAcara = (state.acaraSiswaData.absen || []).filter(x => x.AcaraID === id);
+  let hadir = 0, telat = 0, izin = 0;
+  const tercatat = new Set();
+  absenAcara.forEach(ab => {
+    tercatat.add(ab.NIS);
+    const st = String(ab.Status || '').toLowerCase();
+    if (st === 'hadir') hadir++;
+    else if (st === 'terlambat') telat++;
+    else if (st === 'sakit' || st === 'izin' || st === 'alpa') izin++;
+  });
+  const belum = Math.max(0, daftarSiswa.length - tercatat.size);
+  wrap.innerHTML = `
+    <div class="acara-card">
+      <div class="acara-card-top">
+        <h4>${a.Nama || 'Acara Siswa'}</h4>
+        <span class="acara-badge">${a.Tanggal || '-'}</span>
+      </div>
+      <div class="acara-meta">
+        <div class="acara-meta-item"><small>Jam Mulai</small><b>${a.Jam || '-'} WIB</b></div>
+        <div class="acara-meta-item"><small>Batas Telat</small><b>${a.Batas || '-'} WIB</b></div>
+        <div class="acara-meta-item"><small>Tempat</small><b>${a.Tempat || '-'}</b></div>
+        <div class="acara-meta-item"><small>Peserta</small><b>${ikut.length ? a.Peserta : 'Semua (' + daftarSiswa.length + ')'}</b></div>
+      </div>
+      <div class="acara-stats">
+        <div class="acara-stat-pills">
+          <span class="acara-stat-pill b-hadir">Hadir: ${hadir}</span>
+          <span class="acara-stat-pill b-terlambat">Terlambat: ${telat}</span>
+          <span class="acara-stat-pill b-sakit">Izin/Sakit/Alpa: ${izin}</span>
+          <span class="acara-stat-pill b-alpa">Belum: ${belum}</span>
+        </div>
+        ${a.Keterangan ? `<div class="acara-ket">${a.Keterangan}</div>` : ''}
+      </div>
+    </div>`;
+}
+
+function selectAcaraSiswa(id) {
+  $('asFilter').value = id;
+  renderAcaraSiswaCards();
+  renderAcaraSiswa();
+}
+
+function jumpScanAcaraSiswa(id, ev) {
+  if (ev) ev.stopPropagation();
+  goTab('scan');
+  setMode('acaraSiswa');
+  $('scanAcaraSiswa').value = id;
+  renderScanAcaraSiswaDetail();
+}
+
+function renderAcaraSiswaCards() {
+  const wrap = $('acaraSiswaCards');
+  if (!wrap) return;
+  const q = (($('asSearchEvent') && $('asSearchEvent').value) || '').toLowerCase().trim();
+  const activeId = $('asFilter').value;
+  const list = (state.acaraSiswaData.acara || []).filter(a =>
+    !q || `${a.Nama} ${a.Tempat||''} ${a.Tanggal||''} ${a.Peserta||''} ${a.Keterangan||''}`.toLowerCase().includes(q)
+  );
+  if (!list.length) {
+    wrap.innerHTML = '<div class="ev-empty">Belum ada acara siswa yang sesuai. Admin dapat menambahkan di tab <b>Manajemen Data &gt; AcaraSiswa</b>.</div>';
+    return;
+  }
+  wrap.innerHTML = list.map(a => {
+    const dp = formatEventDateParts(a.Tanggal);
+    const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+    const daftarSiswa = (state.boot.siswa || []).filter(s => !ikut.length || ikut.includes(s.NIS) || ikut.includes(s.Kelas));
+    const absenAcara = (state.acaraSiswaData.absen || []).filter(x => x.AcaraID === a.ID);
+    let hadir = 0, telat = 0, izin = 0;
+    const seen = new Set();
+    absenAcara.forEach(ab => {
+      seen.add(ab.NIS);
+      const st = String(ab.Status || '').toLowerCase();
+      if (st === 'hadir') hadir++;
+      else if (st === 'terlambat') telat++;
+      else if (st === 'sakit' || st === 'izin' || st === 'alpa') izin++;
+    });
+    const belum = Math.max(0, daftarSiswa.length - seen.size);
+    const pct = daftarSiswa.length ? Math.round(((hadir + telat) / daftarSiswa.length) * 100) : 0;
+    return `
+      <div class="event-card siswa ${a.ID === activeId ? 'active' : ''}" onclick="selectAcaraSiswa('${a.ID}')">
+        <div class="event-card-head">
+          <div style="min-width:0">
+            <h4>${a.Nama || 'Acara Siswa'}</h4>
+            <span class="ev-scope">${ikut.length ? 'Peserta: ' + a.Peserta : 'Semua Siswa (' + daftarSiswa.length + ')'}</span>
+          </div>
+          <div class="ev-date-box"><b>${dp.day}</b><span>${dp.mon}</span></div>
+        </div>
+        <div class="event-card-body">
+          <div class="ev-meta-row">
+            <span><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>${a.Jam || '-'}${a.Batas ? ' (Batas ' + a.Batas + ')' : ''}</span>
+            <span><svg class="ic" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>${a.Tempat || '-'}</span>
+          </div>
+          <div>
+            <div class="ev-prog-head"><span>Kehadiran</span><span>${hadir + telat}/${daftarSiswa.length} (${pct}%)</span></div>
+            <div class="ev-prog-track"><div class="ev-prog-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="ev-pills">
+            <span class="ev-pill b-hadir">Hadir ${hadir}</span>
+            <span class="ev-pill b-terlambat">Telat ${telat}</span>
+            <span class="ev-pill b-sakit">Izin/Sakit ${izin}</span>
+            <span class="ev-pill b-alpa">Belum ${belum}</span>
+          </div>
+        </div>
+        <div class="event-card-foot">
+          <small style="color:var(--muted);font-weight:700">${dp.full}</small>
+          <button class="btn btn-primary btn-sm" onclick="jumpScanAcaraSiswa('${a.ID}', event)">Scan</button>
+        </div>
+      </div>`;
   }).join('');
+}
+
+async function loadAcaraSiswa() {
+  try {
+    state.acaraSiswaData = await api({ action: 'acaraSiswa' });
+    const prev = $('asFilter').value;
+    fillAcaraSiswaOptions(state.acaraSiswaData);
+    if (prev && (state.acaraSiswaData.acara || []).some(a => a.ID === prev)) $('asFilter').value = prev;
+    renderAcaraSiswaCards();
+    renderAcaraSiswa();
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderAcaraSiswa() {
+  const id = $('asFilter').value;
+  const a = (state.acaraSiswaData.acara || []).find(x => x.ID === id);
+  if (!a) {
+    $('acaraSiswaBody').innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Pilih acara di atas</td></tr>';
+    $('asInfo').textContent = '';
+    if ($('asDetailTitle')) $('asDetailTitle').textContent = 'Pilih acara di atas';
+    return;
+  }
+  if ($('asDetailTitle')) $('asDetailTitle').textContent = a.Nama || 'Acara Siswa';
+  $('asInfo').textContent = `Tanggal: ${a.Tanggal} • Jam: ${a.Jam||'-'} • Batas: ${a.Batas||'-'} • Tempat: ${a.Tempat||'-'}`;
+  const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+  const q = (($('asSearchPeserta') && $('asSearchPeserta').value) || '').toLowerCase().trim();
+  const absenMap = Object.fromEntries((state.acaraSiswaData.absen || []).filter(x => x.AcaraID === id).map(x => [x.NIS, x]));
+  const listSiswa = (state.boot.siswa || [])
+    .filter(s => (!ikut.length || ikut.includes(s.NIS) || ikut.includes(s.Kelas)) && (!q || `${s.NIS} ${s.Nama} ${s.Kelas}`.toLowerCase().includes(q)))
+    .sort((x, y) => String(x.Kelas).localeCompare(String(y.Kelas)) || String(x.Nama).localeCompare(String(y.Nama)));
+  const maxShow = 300;
+  const shown = listSiswa.slice(0, maxShow);
+  const rowsHtml = shown.map(s => {
+    const ab = absenMap[s.NIS] || {};
+    const st = ab.Status || 'Belum';
+    return `<tr>
+      <td>${s.NIS}</td><td>${s.Nama}</td><td>${s.Kelas}</td>
+      <td>${ab.Waktu||'-'}</td>
+      <td><span class="badge ${st==='Belum'?'b-alpa':badgeClass(st)}">${st}</span></td>
+      <td>
+        <select onchange="if(this.value)setStatusAcaraSiswa('${id}','${s.NIS}',this.value);this.value=''" style="width:auto;padding:5px 8px;font-size:0.76rem">
+          <option value="">Ubah...</option><option>Sakit</option><option>Izin</option><option>Alpa</option>
+        </select>
+      </td>
+    </tr>`;
+  }).join('');
+  const extra = listSiswa.length > maxShow
+    ? `<tr><td colspan="6" style="text-align:center;color:var(--muted)">Menampilkan ${maxShow} dari ${listSiswa.length} siswa. Gunakan pencarian untuk menemukan siswa lain.</td></tr>`
+    : '';
+  $('acaraSiswaBody').innerHTML = rowsHtml
+    ? rowsHtml + extra
+    : '<tr><td colspan="6" style="text-align:center;color:var(--muted)">Tidak ada peserta ditemukan</td></tr>';
+}
+
+async function setStatusAcaraSiswa(acaraSiswa, nis, status) {
+  try {
+    const msg = await api({ action: 'statusAcaraSiswa', acaraSiswa, nis, status });
+    toast('Status siswa: ' + msg);
+    loadAcaraSiswa();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function runAutoAcaraSiswa(status) {
+  const id = $('asFilter').value;
+  if (!id) return toast('Pilih acara siswa terlebih dahulu', true);
+  const a = (state.acaraSiswaData.acara || []).find(x => x.ID === id);
+  if (!a) return toast('Data acara tidak ditemukan', true);
+
+  const ikut = String(a.Peserta || '').split(',').map(x => x.trim()).filter(Boolean);
+  const sudahAda = new Set(
+    (state.acaraSiswaData.absen || []).filter(x => x.AcaraID === id && x.Status).map(x => x.NIS)
+  );
+  const belum = (state.boot.siswa || [])
+    .filter(s => (!ikut.length || ikut.includes(s.NIS) || ikut.includes(s.Kelas)) && !sudahAda.has(s.NIS));
+
+  if (!belum.length) return toast('Tidak ada siswa yang berstatus "Belum"');
+  if (!confirm(`Ubah ${belum.length} siswa berstatus "Belum" menjadi "${status}"?`)) return;
+
+  try {
+    if (status === 'Alpa') {
+      for (const s of belum) {
+        await api({ action: 'statusAcaraSiswa', acaraSiswa: id, nis: s.NIS, status: 'Alpa', catatan: 'Otomatis' });
+      }
+      toast(`${belum.length} siswa diubah menjadi Alpa`);
+    } else if (status === 'Hadir') {
+      const jam = a.Jam || '07:00';
+      const ts = new Date(`${a.Tanggal}T${jam}:00+07:00`).toISOString();
+      const items = belum.map(s => ({ acaraSiswa: id, nis: s.NIS, ts }));
+      await api({ action: 'scan', items });
+      toast(`${belum.length} siswa diubah menjadi Hadir`);
+    }
+    loadAcaraSiswa();
+  } catch (e) { toast('Gagal: ' + e.message, true); }
 }
 
 async function setStatusGuru(acara, guru, status) {
@@ -2455,7 +3237,8 @@ function openCrudModal(idx) {
   $('crudModalTitle').textContent = (idx !== undefined ? 'Edit ' : 'Tambah ') + state.curTable;
   $('crudFields').innerHTML = fields.map(f => {
     if (f === 'Foto') return `<label>${f} (upload gambar baru jika perlu)</label><input type="file" accept="image/*" data-f="${f}">`;
-    return `<label>${f}</label><input data-f="${f}" value="${row[f] || ''}" placeholder="${f==='Password'?'Kosongkan jika tidak diganti':''}">`;
+    const ph = f==='Password' ? 'Kosongkan jika tidak diganti' : (state.curTable==='AcaraSiswa' && f==='Peserta' ? 'Kosong=semua siswa, atau isi Kelas/NIS dipisah koma (mis: 7A, 7B)' : (state.curTable==='Acara' && f==='Peserta' ? 'Kosong=semua guru, atau ID Guru dipisah koma' : ''));
+    return `<label>${f}</label><input data-f="${f}" value="${row[f] || ''}" placeholder="${ph}">`;
   }).join('');
   $('crudModal').classList.add('open');
 }
